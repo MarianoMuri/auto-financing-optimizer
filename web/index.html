@@ -111,13 +111,13 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 </section>
 
 <section>
-<h2>GPAT <span><span class="sw"><input type="checkbox" id="gOn" checked> usar</span><span class="sw"><input type="checkbox" id="gReq"> obligatorio</span></span></h2>
+<h2>GPAT <span><span class="sw"><input type="checkbox" id="gOn" checked> usar</span></span></h2>
 <p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes.</p>
 <div class="plans" id="gplans"></div>
 </section>
 
 <section>
-<h2>Banco Nación <span><span class="sw"><input type="checkbox" id="bOn" checked> usar</span><span class="sw"><input type="checkbox" id="bReq"> obligatorio</span></span></h2>
+<h2>Banco Nación <span><span class="sw"><input type="checkbox" id="bOn" checked> usar</span></span></h2>
 <div class="tipos"><label class="sw"><input type="checkbox" id="bFija" checked> Cuotas fijas</label><label class="sw"><input type="checkbox" id="bUva" checked> UVA</label></div>
 <div class="row2">
 <div><label for="bMax">Monto máximo</label><input id="bMax" inputmode="numeric"></div>
@@ -130,7 +130,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 </section>
 
 <section>
-<h2>Banco Provincia <span><span class="sw"><input type="checkbox" id="pOn" checked> usar</span><span class="sw"><input type="checkbox" id="pReq"> obligatorio</span></span></h2>
+<h2>Banco Provincia <span><span class="sw"><input type="checkbox" id="pOn" checked> usar</span></span></h2>
 <div class="tipos"><label class="sw"><input type="checkbox" id="pFija" checked> Cuotas fijas</label><label class="sw"><input type="checkbox" id="pUva" checked> UVA</label></div>
 <div class="row2">
 <div><label for="pMax">Monto máximo</label><input id="pMax" inputmode="numeric"></div>
@@ -285,9 +285,7 @@ function calc(){
  {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
- const rq={g:$("gReq").checked,b:$("bReq").checked,p:$("pReq").checked};
  for(const g of G)for(const b of B)for(const p of Pv){
-  if((rq.g&&!g)||(rq.b&&!b)||(rq.p&&!p))continue;
   const srcs=[g,b,p].filter(Boolean);
   const T=base+(g?G0.conf:0);
   let rem=Math.max(0,T-cash),ok=true;
@@ -344,7 +342,6 @@ document.querySelector(".sorts").addEventListener("click",e=>{
  order();
 });
 document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.m===mode)return;setMode(b.dataset.m,true);shown=20;calc()});
-for(const k of["g","b","p"]){$(k+"Req").addEventListener("change",()=>{if($(k+"Req").checked&&!$(k+"On").checked){$(k+"On").checked=true;calc()}});$(k+"On").addEventListener("change",()=>{if(!$(k+"On").checked&&$(k+"Req").checked){$(k+"Req").checked=false;calc()}})}
 $("gReset").addEventListener("click",()=>{setPrice();calc()});
 $("gTot").addEventListener("input",()=>{const v=$("gTot").value.trim();totOv=v?num(v):null});
 ["price","gPat","gAr","gFl","gGp"].forEach(i=>$(i).addEventListener("input",()=>{totOv=null},true));
@@ -353,7 +350,7 @@ $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","gReq","bOn","bReq","bFija","bUva","bMax","bCuo","bOpts","pOn","pReq","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 ["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 let extOk=false;
