@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculador de financiación</title>
+<meta name="claude:search" content="Calculador de financiación para autos 0km de concesionaria. Se elige la unidad, se ajusta el precio, se carga el efectivo y el usado que entrega el cliente, se cargan los montos y tasas que dan los bancos para el cliente, y la página arma todas las combinaciones de créditos con la cuota, la entrega en efectivo y el costo de cada una. Tabla ordenable con el detalle de gastos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f3,#16191c);--panel:light-dark(#d5dbe0,#22272b);--card:light-dark(#fff,#1d2125);--ink:light-dark(#111,#eef1f3);--mut:light-dark(#4d565e,#9aa4ad);--line:light-dark(#c3cbd2,#353c42);--acc:#e8251a;--ok:light-dark(#0a7a3c,#4fd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:18px 16px}
+header div{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:0;opacity:.75;font-size:14px}
+main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+aside section,.res{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+aside h2{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sw{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);font-family:Inter}
+.sw input{width:20px;height:20px}
+.cost{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.cost li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+.cost li b{font-weight:600}
+.cost .tot{border:0;font-size:16px;padding-top:8px}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.plans{max-height:260px;overflow:auto;margin-top:10px;font-size:14px}
+.plans label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:0;padding:6px 0;border-bottom:1px solid var(--line)}
+.plans input{width:18px;height:18px;margin-top:2px;flex:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+</style>
+<header><div><h1>Calculador de financiación</h1><p>GPAT, Banco Nación y Banco Provincia combinados</p></div></header>
+<main>
+<aside>
+<section>
+<h2>Unidad</h2>
+<label for="unit">Versión</label>
+<select id="unit"></select>
+<label for="price">Precio de la unidad (podés modificarlo)</label>
+<input id="price" inputmode="numeric">
+<label for="cash">Efectivo que tiene el cliente (vacío = financiar lo máximo)</label>
+<input id="cash" inputmode="numeric" placeholder="Ej. 10.000.000">
+<label for="usado">Usado que entrega el cliente (vacío = financiar lo máximo)</label>
+<input id="usado" inputmode="numeric" placeholder="Ej. 15.000.000">
+<ul class="cost" id="ucost"></ul>
+</section>
+
+<section>
+<h2>GPAT <span class="sw"><input type="checkbox" id="gOn" checked> usar</span></h2>
+<p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes.</p>
+<div class="plans" id="gplans"></div>
+</section>
+
+<section>
+<h2>Banco Nación <span class="sw"><input type="checkbox" id="bOn" checked> usar</span></h2>
+<label for="bMax">Monto máximo que le da al cliente</label>
+<input id="bMax" inputmode="numeric" value="50.000.000">
+<label for="bOpts">Opciones, una por línea: tipo plazo tasa</label>
+<textarea id="bOpts">fija 54 46</textarea>
+<p class="hint">Ejemplo de tus capturas. Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
+</section>
+
+<section>
+<h2>Banco Provincia <span class="sw"><input type="checkbox" id="pOn" checked> usar</span></h2>
+<div class="row2">
+<div><label for="pMax">Monto máximo</label><input id="pMax" inputmode="numeric" value="25.298.400"></div>
+<div><label for="pCuo">Cuota máx</label><input id="pCuo" inputmode="numeric" value="1.207.435"></div>
+</div>
+<label for="pOpts">Opciones, una por línea: tipo plazo tasa</label>
+<textarea id="pOpts">fija 12 55
+fija 24 55
+fija 36 55
+fija 48 55
+fija 60 55
+fija 72 55</textarea>
+<p class="hint">Ejemplo de tus capturas. Para UVA escribí por ejemplo: uva 48 9</p>
+</section>
+</aside>
+
+<style>
+.res h2{font-size:clamp(22px,3vw,30px)}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}}
+.top div{background:var(--panel);border-radius:8px;padding:12px}
+.top span{display:block;font-size:13px;color:var(--mut)}
+.top b{font:700 clamp(20px,2.6vw,28px) "Inter Tight",sans-serif}
+.sorts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.sorts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--panel)}
+tr.det td{background:var(--panel);padding:12px}
+.cmb div{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;background:var(--panel);margin-left:4px}
+.uva{background:var(--acc);color:#fff}
+.bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.bd ul{list-style:none;margin:0;padding:0}
+.bd li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.bd h3{font-size:15px;margin-bottom:6px}
+#more{margin-top:12px;width:100%}
+.empty{padding:24px 0;color:var(--mut)}
+</style>
+<div>
+<section class="res">
+<h2 id="head">Combinaciones</h2>
+<div class="top" id="top"></div>
+<div class="sorts" role="group" aria-label="Ordenar">
+<button data-s="cuota" aria-pressed="true">Cuota más baja</button>
+<button data-s="entrega" aria-pressed="false">Menor entrega en efectivo</button>
+<button data-s="costo" aria-pressed="false">Mejor financiación</button>
+</div>
+<div class="scroll"><table id="list">
+<thead><tr><th>#</th><th>Combinación</th><th class="n">Cuota mensual</th><th class="n">Entrega efectivo</th><th class="n">Costo financiero</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<button id="more" hidden>Ver más</button>
+<p class="hint">Si cargás el efectivo o el usado del cliente, primero aparecen las combinaciones que le alcanzan y al final las que no, marcadas en rojo. Mejor financiación = lo que el cliente paga de más por cada $100 que recibe. En UVA las cuotas se ajustan por inflación, así que el costo real será mayor al que se muestra. Montos aproximados, la aprobación final es de cada banco.</p>
+</section>
+</div>
+</main>
+
+<script>
+{
+const GP02=90000,CONF=51000,PAT=0.03;
+// [nombre, precio, aranceles, formularios, flete, grupos GPAT, etiqueta]
+const U=[
+["Onix 1RS 1.0T AT",33950000,620000,220000,980000,["onixall","onix"],""],
+["Onix 1.0T LT MT",29300000,620000,220000,980000,["onixall","onix"],""],
+["Onix 1.0T Activ AT",31900000,620000,220000,980000,["onixall","onix"],"gastos tomados de Onix"],
+["Onix 1.0T AT Premier",34200000,620000,220000,980000,["onixall","onix"],""],
+["Onix Plus 1.0T LT MT",29300000,620000,220000,982000,["onixall"],""],
+["Onix Plus LTZ 1.0 AT",31500000,620000,220000,982000,["onixall"],""],
+["Onix Plus 1.0T AT Premier",33900000,620000,220000,982000,["onixall"],""],
+["Tracker 1.2T LT AT",34900000,1100000,260000,1500000,["tracker"],"lt"],
+["Tracker 1.2T AT LTZ",38500000,1100000,260000,1500000,["tracker"],"lt"],
+["Tracker 1.2T AT Premier 2026",39000000,1200000,260000,1500000,["tracker"],"lt"],
+["Tracker 1.2T AT Premier 2027",41300000,1200000,260000,1500000,["tracker"],"lt"],
+["Tracker RS AT",37500000,1100000,260000,1500000,["tracker"],"rs"],
+["Montana 1.2 LT AT",37500000,650000,280000,1500000,["montana"],"lt"],
+["Montana 1.2T Premier AT 2026",39900000,690000,280000,1500000,["montana"],"prem"],
+["Montana 1.2T Premier AT 2027",41900000,690000,280000,1500000,["montana"],"prem"],
+["Spin 1.8 N LT MT",33400000,980000,200000,1100000,["spin"],""],
+["Spin 1.8 N Premier AT 7A",37900000,980000,200000,1100000,["spin"],""],
+["S10 CD 2.8 TD 4X2 WT",44400000,1550000,330000,1700000,["s10wt"],""],
+["S10 CS 2.8 TD 4X4 WT MT",43800000,1550000,330000,1700000,["s10wt"],"cs"],
+["S10 CD 2.8 TD 4X4 WT MT",48900000,1550000,330000,1700000,["s10wt"],""],
+["S10 CD 2.8 TD 4X4 WT AT",52900000,1550000,330000,1700000,["s10wt"],""],
+["S10 CD 2.8 TD 4X4 Z71 AT",59900000,1550000,330000,1700000,["s10wt"],"gastos tomados de WT"],
+["S10 CD 2.8 TD 4X4 LTZ AT",61900000,1550000,330000,1700000,["s10ltz"],""],
+["S10 CD 2.8 TD 4X4 HC AT",66900000,1550000,330000,1800000,["s10ltz"],""],
+["S10 CD 2.8 TD 4X4 Trailboss AT",63950000,1550000,330000,1800000,["s10ltz"],"gastos tomados de HC"],
+["Spark EUV Activ",34900000,690000,220000,950000,["spark"],""],
+["Sonic 1.0T RS AT",36700000,1100000,220000,1500000,["sonic"],""],
+["Sonic 1.0T Premier AT",35800000,1100000,220000,1500000,["sonic"],""],
+["Trailblazer 2.8 4X4 HC AT",72900000,2100000,390000,2500000,["tb"],""],
+["Captiva PHEV",50500000,1900000,290000,2300000,["captiva"],""],
+["Silverado Z71 Trail Boss",102000000,2100000,370000,2500000,["silv"],""],
+["Silverado High Country",110000000,2100000,370000,2500000,["silv"],""]];
+// [grupo, nombre, plazo, TNA %, tope, coeficiente por mil, quebranto %, solo etiqueta, excluye etiqueta]
+const P=[
+["onixall","Promo 12m 0%",12,0,25e6,83.333,16],["onixall","Promo 18m 9,9%",18,9.9,18e6,61.657,16],["onixall","Promo 18m 15,9%",18,15.9,26.5e6,65.451,16],["onixall","Promo 24m 20,9%",24,20.9,20e6,54.804,16],["onixall","Promo 30m 24,9%",30,24.9,22e6,49.234,16],["onixall","Promo 36m 24,9%",36,24.9,24e6,43.825,16],["onixall","Promo 48m 26,9%",48,26.9,25.5e6,38.66,17],
+["onix","Exclusivo Onix 18m 0%",18,0,22e6,55.556,16],["onix","Exclusivo Onix 24m 0%",24,0,20e6,41.667,16],["onix","Exclusivo Onix 36m 0%",36,0,15e6,27.778,17],["onix","Diferido Onix 12m 0%",12,0,25e6,83.333,16],
+["sonic","Promo 12m 0%",12,0,28e6,83.333,16],["sonic","Promo 18m 0%",18,0,25e6,55.556,16],["sonic","Promo 24m 0%",24,0,22e6,41.667,16],["sonic","Promo 36m 0%",36,0,15e6,27.778,17],
+["tracker","Promo 12m 0%",12,0,27e6,83.333,16],["tracker","Promo 18m 9,9%",18,9.9,18e6,61.657,16],["tracker","Promo 18m 15,9%",18,15.9,26.5e6,65.451,16],["tracker","Promo 24m 20,9%",24,20.9,20e6,54.804,16],["tracker","Promo 30m 24,9%",30,24.9,22e6,49.234,16],["tracker","Promo 36m 22,9%",36,22.9,32e6,42.447,16],["tracker","Promo 48m 25,9%",48,25.9,34e6,37.932,17],
+["tracker","Exclusivo 18m 0% LT LTZ Premier",18,0,26e6,55.556,16,"lt"],["tracker","Exclusivo 24m 0% LT LTZ Premier",24,0,19e6,41.667,16,"lt"],["tracker","Exclusivo 36m 0%",36,0,15e6,27.778,17],["tracker","Exclusivo RS 18m 0%",18,0,28e6,55.556,16,"rs"],["tracker","Exclusivo RS 24m 0%",24,0,22e6,41.667,16,"rs"],["tracker","Diferido 12m 0%",12,0,27e6,83.333,16],
+["spin","Promo 12m 0%",12,0,24e6,83.333,16],["spin","Promo 18m 9,9%",18,9.9,18e6,61.657,16],["spin","Promo 18m 15,9%",18,15.9,26.5e6,65.451,16],["spin","Promo 24m 20,9%",24,20.9,20e6,54.804,16],["spin","Promo 30m 24,9%",30,24.9,25e6,49.234,16],["spin","Exclusivo 18m 0%",18,0,18e6,55.556,16],["spin","Diferido 12m 0%",12,0,24e6,83.333,16],
+["montana","Promo 12m 0%",12,0,30e6,83.333,16],["montana","Promo 18m 9,9%",18,9.9,18e6,61.657,16],["montana","Promo 18m 15,9%",18,15.9,26.5e6,65.451,16],["montana","Promo 24m 18,9%",24,18.9,27e6,53.497,16],["montana","Promo 30m 23,9%",30,23.9,32e6,48.557,16],["montana","Exclusivo LT LTZ 18m 0%",18,0,18e6,55.556,16,"lt"],["montana","Exclusivo RS Premier 18m 0%",18,0,25e6,55.556,16,"prem"],["montana","Diferido 12m 0%",12,0,30e6,83.333,16],
+["s10wt","Promo 12m 0%",12,0,30e6,83.333,15],["s10wt","Promo 18m 19,9%",18,19.9,40e6,68.019,15],["s10wt","Promo 24m 19,9%",24,19.9,27.5e6,54.149,15],["s10wt","Promo 30m 25,9%",30,25.9,30e6,49.915,16],["s10wt","Exclusivo 18m 0%",18,0,25e6,55.556,17,null,"cs"],["s10wt","Diferido 12m 0%",12,0,30e6,83.333,15,null,"cs"],
+["s10ltz","Promo 12m 0%",12,0,35e6,83.333,15],["s10ltz","Promo 18m 19,9%",18,19.9,40e6,68.019,15],["s10ltz","Promo 24m 19,9%",24,19.9,27.5e6,54.149,15],["s10ltz","Promo 30m 25,9%",30,25.9,50e6,49.915,16],["s10ltz","Exclusivo 18m 0%",18,0,30e6,55.556,17],["s10ltz","Diferido 12m 0%",12,0,35e6,83.333,15],
+["tb","Promo 12m 0%",12,0,43e6,83.333,15],["tb","Promo 18m 19,9%",18,19.9,40e6,68.019,15],["tb","Promo 24m 19,9%",24,19.9,27.5e6,54.149,15],["tb","Promo 30m 25,9%",30,25.9,50e6,49.915,16],["tb","Exclusivo 18m 0%",18,0,30e6,55.556,17],["tb","Diferido 12m 0%",12,0,43e6,83.333,15],
+["silv","Promo 12m 0%",12,0,15e6,83.333,15],["silv","Diferido 12m 0%",12,0,15e6,83.333,15],
+["spark","Promo 12m 0%",12,0,15e6,83.333,15],["spark","Promo 18m 14,9%",18,14.9,18e6,64.814,15],["spark","Promo 18m 19,9%",18,19.9,30e6,68.019,15],["spark","Promo 24m 25,9%",24,25.9,25e6,58.116,15],["spark","Promo 30m 29,9%",30,29.9,30e6,52.668,15],["spark","Diferido 12m 0%",12,0,15e6,83.333,16],
+["captiva","Promo 12m 0%",12,0,30e6,83.333,15],["captiva","Promo 18m 0%",18,0,20e6,55.556,16],["captiva","Promo 24m 19,9%",24,19.9,30e6,54.149,15],["captiva","Promo 30m 24,9%",30,24.9,36.5e6,49.234,15],["captiva","Diferido 12m 0%",12,0,30e6,83.333,15]];
+
+const $=i=>document.getElementById(i);
+const f=n=>"$"+Math.round(n).toLocaleString("es-AR");
+const num=s=>{s=String(s||"").replace(/[^\d,]/g,"").replace(",",".");return s?+s:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let sort="cuota",shown=20,res=[],off=new Set();
+
+$("unit").innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u[0])} · ${f(u[1])}</option>`).join("");
+
+const plansFor=u=>P.map((p,i)=>({p,i})).filter(({p})=>u[5].includes(p[0])&&(!p[7]||p[7]===u[6])&&!(p[8]&&p[8]===u[6]));
+
+function drawPlans(){
+ const u=U[$("unit").value];
+ $("gplans").innerHTML=plansFor(u).map(({p,i})=>`<label><input type="checkbox" data-p="${i}" ${off.has(i)?"":"checked"}><span>${esc(p[1])} · hasta ${f(p[4])} · quebranto ${p[6]}% + IVA</span></label>`).join("")||'<p class="hint">Sin planes GPAT para esta versión.</p>';
+}
+
+function opts(txt,max){
+ return txt.split("\n").map(l=>l.trim().toLowerCase().split(/\s+/)).filter(a=>a.length>=3&&+a[1]>0).map(a=>({tipo:a[0].startsWith("u")?"UVA":"Fija",n:+a[1],tna:num(a[2])}));
+}
+const fr=(i,n)=>i===0?1/n:i/(1-Math.pow(1+i,-n));
+
+function calc(){
+ const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),usa=num($("usado").value),cash=efe+usa;
+ const base=price+u[2]+u[3]+u[4]+GP02+price*PAT;
+ $("ucost").innerHTML=[["Precio",price],["Patente e impuesto provincial 3%",price*PAT],["Aranceles",u[2]],["Flete y formularios",u[3]+u[4]],["GP02 grabado",GP02]].map(([a,b])=>`<li><span>${a}</span><b>${f(b)}</b></li>`).join("")+`<li class="tot"><span>Total de la operación</span><b>${f(base)}</b></li>`+(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
+
+ const G=[null],B=[null],Pv=[null];
+ if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
+ if($("bOn").checked){const mx=num($("bMax").value);opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i;B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:mx,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})})}
+ if($("pOn").checked){const mx=num($("pMax").value),cm=num($("pCuo").value);opts($("pOpts").value).forEach(o=>{const c=fr(o.tna/1200,o.n);Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:cm?Math.min(mx,cm/c):mx,k:1,cpp:c,tot:o.n*c})})}
+
+ res=[];
+ for(const g of G)for(const b of B)for(const p of Pv){
+  const srcs=[g,b,p].filter(Boolean);
+  const T=base+(g?CONF:0);
+  let rem=Math.max(0,T-cash),ok=true;
+  const parts=[...srcs].sort((x,y)=>x.tot/x.k-y.tot/y.k).map(s=>{
+   const net=Math.min(s.max*s.k,rem);rem-=net;const cap=net/s.k;
+   if(net<=0||(s.min&&cap<s.min))ok=false;
+   return {s,cap,net,cuota:cap*s.cpp,pay:cap*s.tot};
+  });
+  if(!ok||!srcs.length)continue;
+  const net=parts.reduce((a,x)=>a+x.net,0),pay=parts.reduce((a,x)=>a+x.pay,0);
+  res.push({parts,T,usa,entrega:T-net-usa,falta:cash?Math.max(0,T-net-cash):0,cuota:parts.reduce((a,x)=>a+x.cuota,0),costo:net?(pay-net)/net*100:0,uva:parts.some(x=>x.s.uva)});
+ }
+ order();
+}
+
+function order(){
+ const k={cuota:r=>r.cuota,entrega:r=>r.entrega,costo:r=>r.costo}[sort];
+ res.sort((a,b)=>(a.falta>0)-(b.falta>0)||k(a)-k(b)||a.entrega-b.entrega||a.cuota-b.cuota);
+ draw();
+}
+
+function detail(r){
+ const u=U[$("unit").value],price=num($("price").value)||u[1];
+ const g=r.parts.find(x=>x.s.src==="GPAT");
+ const cr=r.parts.map(x=>`<li><span>${esc(x.s.src)} ${esc(x.s.name)}</span><b>${f(x.cap)}</b></li><li><span class="hint">cuota ${x.s.n} meses</span><span>${f(x.cuota)}</span></li>`).join("")||"<li>Sin crédito</li>";
+ const gs=g?`<li><span>Quebranto ${g.s.q}% + IVA</span><b>${f(g.cap*g.s.q/100*1.21)}</b></li><li><span>Sellado de prenda</span><b>${f(0.012*g.s.n*g.cuota)}</b></li><li><span>Confección de prenda</span><b>${f(CONF)}</b></li><li><span>Le queda en mano</span><b>${f(g.net)}</b></li>`:"<li>No aplica</li>";
+ const us=[["Patente e impuesto provincial 3%",price*PAT],["Aranceles",u[2]],["Flete y formularios",u[3]+u[4]],["GP02 grabado",GP02]].map(([a,b])=>`<li><span>${a}</span><b>${f(b)}</b></li>`).join("");
+ return `<div class="bd"><div><h3>Créditos</h3><ul>${cr}</ul></div><div><h3>Gastos GPAT</h3><ul>${gs}</ul></div><div><h3>Gastos de la unidad</h3><ul>${us}</ul></div><div><h3>Resumen</h3><ul><li><span>Precio</span><b>${f(price)}</b></li><li><span>Total a cubrir</span><b>${f(r.T)}</b></li>${r.usa?`<li><span>Usado</span><b>${f(r.usa)}</b></li>`:""}<li><span>Financiado neto</span><b>${f(r.T-r.entrega-r.usa)}</b></li><li><span>Entrega en efectivo</span><b>${f(r.entrega)}</b></li></ul></div></div>`;
+}
+
+function draw(){
+ const u=U[$("unit").value];
+ $("head").textContent=`${res.length} combinaciones para ${u[0]}`;
+ const best=(k)=>res.reduce((a,b)=>!a||k(b)<k(a)?b:a,null);
+ const fin=res.filter(r=>r.parts.length);
+ const ok=res.filter(r=>!r.falta),best2=k=>ok.reduce((a,b)=>!a||k(b)<k(a)?b:a,null),bc=best2(r=>r.cuota),be=best2(r=>r.entrega),bf=ok.reduce((a,b)=>!a||b.costo<a.costo?b:a,null);
+ $("top").innerHTML=[["Cuota más baja",bc&&f(bc.cuota)],["Menor entrega",be&&f(be.entrega)],["Menor costo financiero",bf&&bf.costo.toFixed(1).replace(".",",")+"%"]].map(([a,b])=>`<div><span>${a}</span><b>${b||"-"}</b></div>`).join("");
+ const vis=res.slice(0,shown);
+ $("rows").innerHTML=vis.map((r,i)=>`<tr class="r" data-i="${i}"><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span></div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n">${f(r.cuota)}${r.parts.length>1?`<div class="hint">${r.parts.map(x=>esc(x.s.src)+" "+f(x.cuota)).join("<br>")}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No hay combinaciones con estos datos.</td></tr>`;
+ $("more").hidden=res.length<=shown;
+}
+
+$("rows").addEventListener("click",e=>{
+ const tr=e.target.closest("tr.r");if(!tr)return;
+ const nx=tr.nextElementSibling;
+ if(nx&&nx.classList.contains("det")){nx.remove();return}
+ tr.insertAdjacentHTML("afterend",`<tr class="det"><td colspan="5">${detail(res[+tr.dataset.i])}</td></tr>`);
+});
+document.querySelector(".sorts").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ sort=b.dataset.s;shown=20;
+ document.querySelectorAll(".sorts button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ order();
+});
+$("more").addEventListener("click",()=>{shown+=20;draw()});
+$("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
+const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR")};
+$("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
+["price","usado","cash","gOn","bOn","bMax","bOpts","pOn","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
+setPrice();drawPlans();calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
