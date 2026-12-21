@@ -20,7 +20,7 @@ Abrir `web/index.html` en el navegador. No necesita servidor ni conexión a inte
 
 ```
 web/          calculador (HTML, CSS y JavaScript en un solo archivo)
-extension/    extensión de Chrome para leer BNA y Provincia (en desarrollo)
+extension/    extensión de Chrome que busca por CUIL en BNA y Provincia
 docs/         planificación por sprints
 ```
 

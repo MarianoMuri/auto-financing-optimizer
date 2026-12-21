@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Financing Optimizer, buscador de ofertas",
+  "version": "1.0.0",
+  "description": "Busca por CUIL las ofertas de BNA +Autos y Banco Provincia y las carga en el calculador de financiación.",
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": [
+    "https://masautos.bna.com.ar/*",
+    "https://www.bancoprovincia.com.ar/*",
+    "https://marianomuri.github.io/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://marianomuri.github.io/auto-financing-optimizer/*"],
+      "js": ["calculador.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

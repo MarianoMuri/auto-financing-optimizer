@@ -54,6 +54,7 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .warn{background:var(--panel);border-left:4px solid var(--acc);padding:8px 12px;border-radius:4px;font-size:14px;margin:0 0 12px}
 .tipos{display:flex;gap:18px;margin-top:8px}.tipos label{margin:0}
 .gh{font-size:16px;margin:16px 0 0}.gg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--mut);text-decoration:underline;font-size:14px}
+.busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.busca button{background:var(--ink);color:var(--bg);border-color:var(--ink)}#bstat.ok{color:var(--ok)}#bstat.err{color:var(--acc)}
 .cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .cap li b{font-weight:600}.cap .lim{color:var(--acc);font-size:12px}
@@ -96,6 +97,9 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <button type="button" data-m="cuil" aria-pressed="false">Con CUIL</button>
 </div>
 <p class="hint" id="mhint"></p>
+<label for="cuil">Buscar por CUIL en BNA y Provincia</label>
+<div class="busca"><input id="cuil" inputmode="numeric" placeholder="20123456783" maxlength="13"><button type="button" id="buscar">Buscar</button></div>
+<p class="hint" id="bstat">Necesita la extensión de Chrome y la sesión abierta en BNA +Autos y en Provincia.</p>
 <label for="cmax">Cuota máxima combinada (vacío = sin límite)</label>
 <input id="cmax" inputmode="numeric" placeholder="Ej. 900.000">
 <p class="hint">Lo máximo que puede pagar el cliente por mes, sumando GPAT, BNA y Pcia.</p>
@@ -109,13 +113,14 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 
 <section>
 <h2>Banco Nación <span class="sw"><input type="checkbox" id="bOn" checked> usar</span></h2>
+<div class="tipos"><label class="sw"><input type="checkbox" id="bFija" checked> Cuotas fijas</label><label class="sw"><input type="checkbox" id="bUva" checked> UVA</label></div>
 <div class="row2">
 <div><label for="bMax">Monto máximo</label><input id="bMax" inputmode="numeric"></div>
 <div><label for="bCuo">Cuota máx</label><input id="bCuo" inputmode="numeric"></div>
 </div>
 <label for="bOpts">Opciones, una por línea: tipo plazo tasa</label>
 <textarea id="bOpts"></textarea>
-<p class="hint">Solo cuota fija, BNA no ofrece UVA. Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
+<p class="hint">Mínimo $1.000.000. La cuota incluye IVA sobre intereses. Formato de cada línea, tipo plazo tasa y opcional monto máximo y cuota máxima.</p>
 <ul class="cap" id="bCap"></ul>
 </section>
 
@@ -238,8 +243,8 @@ const $=i=>document.getElementById(i);
 const f=n=>"$"+Math.round(n).toLocaleString("es-AR");
 const num=s=>{s=String(s||"").replace(/[^\d,]/g,"").replace(",",".");return s?+s:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const GEN={bMax:"50.000.000",bCuo:"",bOpts:"fija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55\nuva 12 6\nuva 18 6\nuva 24 6\nuva 36 6\nuva 48 6"};
-const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA 46% de 42 a 72 meses, Provincia fija 55% de 12 a 72 meses y UVA 6% de 12 a 48 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
+const GEN={bMax:"50.000.000",bCuo:"",bOpts:"fija 12 46\nfija 18 46\nfija 24 46\nfija 30 46\nfija 36 46\nfija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46\nuva 12 25\nuva 18 25\nuva 24 25\nuva 30 25\nuva 36 25\nuva 42 25\nuva 48 25\nuva 54 25\nuva 60 25",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55\nuva 12 6\nuva 18 6\nuva 24 6\nuva 36 6\nuva 48 6"};
+const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA fija 46% de 12 a 72 meses y UVA 25% de 12 a 60 meses, Provincia fija 55% de 12 a 72 meses y UVA 6% de 12 a 48 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
 let mode="gen";
 function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bCuo:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
 let sort="cuota",shown=20,res=[],off=new Set();
@@ -255,7 +260,7 @@ function drawPlans(){
 }
 
 function opts(txt,max){
- return txt.split("\n").map(l=>l.trim().toLowerCase().split(/\s+/)).filter(a=>a.length>=3&&+a[1]>0).map(a=>({tipo:a[0].startsWith("u")?"UVA":"Fija",n:+a[1],tna:num(a[2])}));
+ return txt.split("\n").map(l=>l.trim().toLowerCase().split(/\s+/)).filter(a=>a.length>=3&&+a[1]>0).map(a=>({tipo:a[0].startsWith("u")?"UVA":"Fija",n:+a[1],tna:num(a[2]),max:a[3]?num(a[3]):0,cm:a[4]?num(a[4]):0}));
 }
 const fr=(i,n)=>i===0?1/n:i/(1-Math.pow(1+i,-n));
 
@@ -271,8 +276,8 @@ function calc(){
 
  const G=[null],B=[null],Pv=[null];
  if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
- {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).filter(o=>o.tipo!=="UVA").forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
- {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
+ {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).filter(o=>o.tipo==="UVA"?$("bUva").checked:$("bFija").checked).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
+ {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
  for(const g of G)for(const b of B)for(const p of Pv){
@@ -340,9 +345,35 @@ $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","bOn","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 ["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
+let extOk=false;
+const stat=(t,c="")=>{const e=$("bstat");e.textContent=t;e.className="hint "+c};
+const cppB=(tna,n)=>{const i=tna/1200;return fr(i,n)+0.21*i};
+function aplicarBusqueda(res){
+ if(!res||res.error){stat("No se pudo buscar. "+(res&&res.error||""),"err");return}
+ setMode("cuil",true);
+ const notas=[];
+ const b=res.bna||{};
+ if(b.error==="login"||(b.error&&/login/.test(b.error))){notas.push("BNA, iniciá sesión en BNA +Autos");}
+ else if(b.error){notas.push("BNA, "+b.error)}
+ else if(b.sinOferta||!(b.ofertas||[]).length){notas.push("BNA, sin oferta ($0)");$("bOpts").value=""}
+ else{$("bOpts").value=b.ofertas.flatMap(o=>{const tope=Math.min(...(o.plazosAlMax.length?o.plazosAlMax:o.plazos)),cmax=Math.round(o.max*cppB(o.tna,tope));return o.plazos.map(p=>`${o.uva?"uva":"fija"} ${p} ${o.tna} ${Math.floor(o.max)} ${cmax}`)}).join("\n");notas.push("BNA, "+b.ofertas.map(o=>`${o.uva?"UVA":"fija"} hasta ${f(o.max)}`).join(" y "))}
+ const pl=[],pc=(res.pcia||{});
+ for(const [k,t] of [["fija","fija"],["uva","uva"]]){const x=pc[k]||{};
+  if(x.error){notas.push(`Pcia ${t}, `+(/login/.test(x.error)?"iniciá sesión en Provincia":x.error))}
+  else if(x.sinOferta||!x.plazos){notas.push(`Pcia ${t}, sin oferta ($0)`)}
+  else{x.plazos.forEach(p=>pl.push(`${t} ${p} ${x.tasa} ${Math.floor(x.monto)} ${Math.round(x.cuota)}`));notas.push(`Pcia ${t} hasta ${f(x.monto)}, cuota máx ${f(x.cuota)}`)}}
+ $("pOpts").value=pl.join("\n");
+ shown=20;calc();
+ stat("Listo. "+notas.join(" · "),"ok");
+}
+addEventListener("message",e=>{if(e.source!==window||!e.data)return;const d=e.data;if(d.type==="AFO_LISTO")extOk=true;if(d.type==="AFO_PROGRESO")stat(d.texto);if(d.type==="AFO_RESULTADO"){$("buscar").disabled=false;aplicarBusqueda(d.res)}});
+$("buscar").addEventListener("click",()=>{const c=$("cuil").value.replace(/\D/g,"");if(c.length!==11){stat("El CUIL tiene que tener 11 números","err");return}
+ if(!extOk){stat("No encuentro la extensión de Chrome. Instalala desde la carpeta extension del repo y recargá la página.","err");return}
+ $("buscar").disabled=true;stat("Buscando...");postMessage({type:"AFO_BUSCAR",cuil:c},"*")});
+$("cuil").addEventListener("keydown",e=>{if(e.key==="Enter")$("buscar").click()});
 addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":r.parts.map(x=>`${x.s.src} ${f(x.cuota)}`).join(" + ")+" = "+f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
 setPrice();setMode("gen",!$("bOpts").value);drawPlans();calc();
 }
