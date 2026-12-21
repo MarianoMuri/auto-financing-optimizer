@@ -58,6 +58,7 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .rcuil{margin-top:10px;font-size:13px}.rcuil td,.rcuil th{padding:6px 4px}.rcuil .cero td{color:var(--mut)}
 .sw+.sw{margin-left:10px}
 .conf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.conf label{margin:0;color:var(--ink);font-size:14px}.conf input{width:9em;text-align:right;padding:6px 8px}
+.cost.ed input.ref{width:6.5em;display:inline-block;padding:4px 6px;font-weight:400;font-size:13px}
 .cost .sub{border:0;padding-top:12px;font-weight:600;font-size:14px}
 .cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
@@ -86,7 +87,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <li><label for="gAr">Aranceles</label><input id="gAr" inputmode="numeric"></li>
 <li><label for="gFl">Flete y formularios</label><input id="gFl" inputmode="numeric"></li>
 <li><label for="gGp">GP02 grabado</label><input id="gGp" inputmode="numeric"></li>
-<li><label for="gUsa">Gastos del usado, si entrega usado</label><input id="gUsa" inputmode="numeric" value="120.000"></li>
+<li><label for="gUsa">Gastos del usado <span class="hint">ref.</span> <input id="gUsaRef" class="ref" inputmode="numeric" value="120.000" aria-label="Referencia gastos del usado"></label><input id="gUsa" inputmode="numeric"></li>
 <li class="tot"><label for="gTot">Total de la operación</label><input id="gTot" inputmode="numeric"></li>
 <li class="sub"><span>Gastos GPAT, se descuentan del crédito</span></li>
 <li><label for="gConf">Confección de prenda</label><input id="gConf" inputmode="numeric"></li>
@@ -280,7 +281,7 @@ function gastos(){const v=i=>$(i).value.trim();return{pat:(v("gPat")===""?3:num(
 const fmt=n=>Math.round(n).toLocaleString("es-AR");
 function setGastos(){const u=U[$("unit").value];totOv=null;$("gPat").value="3";$("gAr").value=fmt(u[2]);$("gFl").value=fmt(u[3]+u[4]);$("gGp").value=fmt(GP02);$("gConf").value=fmt(CONF);$("gSel").value="1,2";$("gQiva").value="21"}
 function calc(){
- const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),cmx=num($("cmax").value),usa=num($("usado").value),gus=usa?num($("gUsa").value):0,cash=efe+usa;
+ const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),cmx=num($("cmax").value),usa=num($("usado").value),gus=num($("gUsa").value),cash=efe+usa;
  const G0=gastos(),sum=price+G0.ar+G0.fl+G0.gp+gus+price*G0.pat,base=totOv??sum;
  $("patAmt").textContent=f(price*G0.pat);if(totOv===null&&document.activeElement!==$("gTot"))$("gTot").value=fmt(sum);
  $("ucost").innerHTML=(totOv!==null?`<li><span class="hint">Total modificado a mano</span><span class="hint">la suma da ${f(sum)}</span></li>`:"")+(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
@@ -319,7 +320,7 @@ function detail(r){
  const g=r.parts.find(x=>x.s.src==="GPAT");
  const cr=r.parts.map(x=>`<li><span>${esc(x.s.src)} ${esc(x.s.name)}</span><b>${f(x.cap)}</b></li><li><span class="hint">cuota ${x.s.n} meses</span><span>${f(x.cuota)}</span></li>`).join("")||"<li>Sin crédito</li>";
  const gs=g?`<li><span>Quebranto ${g.s.q}% + IVA</span><b>${f(g.cap*g.s.q/100*(1+gastos().iva))}</b></li><li><span>Sellado de prenda</span><b>${f(gastos().sel*g.s.n*g.cuota)}</b></li><li><span>Confección de prenda</span><b>${f(gastos().conf)}</b></li><li><span>Le queda en mano</span><b>${f(g.net)}</b></li>`:"<li>No aplica</li>";
- const G1=gastos(),us=[[`Patente e impuesto provincial ${(G1.pat*100).toLocaleString("es-AR")}%`,price*G1.pat],["Aranceles",G1.ar],["Flete y formularios",G1.fl],["GP02 grabado",G1.gp]].concat(r.usa?[["Gastos del usado",num($("gUsa").value)]]:[]).map(([a,b])=>`<li><span>${a}</span><b>${f(b)}</b></li>`).join("");
+ const G1=gastos(),us=[[`Patente e impuesto provincial ${(G1.pat*100).toLocaleString("es-AR")}%`,price*G1.pat],["Aranceles",G1.ar],["Flete y formularios",G1.fl],["GP02 grabado",G1.gp]].concat(num($("gUsa").value)?[["Gastos del usado",num($("gUsa").value)]]:[]).map(([a,b])=>`<li><span>${a}</span><b>${f(b)}</b></li>`).join("");
  return `<div class="bd"><div><h3>Créditos</h3><ul>${cr}</ul></div><div><h3>Gastos GPAT</h3><ul>${gs}</ul></div><div><h3>Gastos de la unidad</h3><ul>${us}</ul></div><div><h3>Resumen</h3><ul><li><span>Precio</span><b>${f(price)}</b></li><li><span>Total a cubrir</span><b>${f(r.T)}</b></li>${r.usa?`<li><span>Usado</span><b>${f(r.usa)}</b></li>`:""}<li><span>Financiado neto</span><b>${f(r.T-r.entrega-r.usa)}</b></li><li><span>Entrega en efectivo</span><b>${f(r.entrega)}</b></li></ul></div></div>`;
 }
 
@@ -348,15 +349,20 @@ document.querySelector(".sorts").addEventListener("click",e=>{
  order();
 });
 document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.m===mode)return;setMode(b.dataset.m,true);shown=20;calc()});
-$("gReset").addEventListener("click",()=>{setPrice();calc()});
+let usaOv=false;
+const autoUsa=()=>{if(!usaOv)$("gUsa").value=fmt(num($("usado").value)?num($("gUsaRef").value):0)};
+$("gUsa").addEventListener("input",()=>{usaOv=$("gUsa").value.trim()!==""},true);
+["usado","gUsaRef"].forEach(i=>$(i).addEventListener("input",()=>{usaOv=false;autoUsa()},true));
+autoUsa();
+$("gReset").addEventListener("click",()=>{setPrice();$("gUsaRef").value="120.000";usaOv=false;autoUsa();calc()});
 $("gTot").addEventListener("input",()=>{const v=$("gTot").value.trim();totOv=v?num(v):null});
 ["price","gPat","gAr","gFl","gGp","gUsa","usado"].forEach(i=>$(i).addEventListener("input",()=>{totOv=null},true));
-for(const i of["gUsa","price","gAr","gFl","gGp","gConf","gTot"])$(i).addEventListener("blur",()=>{const v=$(i).value.trim();if(v)$(i).value=fmt(num(v))});
+for(const i of["gUsa","gUsaRef","price","gAr","gFl","gGp","gConf","gTot"])$(i).addEventListener("blur",()=>{const v=$(i).value.trim();if(v)$(i).value=fmt(num(v))});
 $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","gPat","gAr","gFl","gGp","gConf","gSel","gQiva","gTot","usado","gUsa","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","gPat","gAr","gFl","gGp","gConf","gSel","gQiva","gTot","usado","gUsa","gUsaRef","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 let extOk=false;
 const stat=(t,c="")=>{const e=$("bstat");e.textContent=t;e.className="hint "+c};
