@@ -212,8 +212,8 @@ const $=i=>document.getElementById(i);
 const f=n=>"$"+Math.round(n).toLocaleString("es-AR");
 const num=s=>{s=String(s||"").replace(/[^\d,]/g,"").replace(",",".");return s?+s:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const GEN={bMax:"50.000.000",bCuo:"",bOpts:"fija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55"};
-const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA 46% de 42 a 72 meses, Provincia 55% de 12 a 72 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
+const GEN={bMax:"50.000.000",bCuo:"",bOpts:"fija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55\nuva 12 6\nuva 18 6\nuva 24 6\nuva 36 6\nuva 48 6"};
+const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA 46% de 42 a 72 meses, Provincia fija 55% de 12 a 72 meses y UVA 6% de 12 a 48 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
 let mode="gen";
 function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bCuo:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
 let sort="cuota",shown=20,res=[],off=new Set();
