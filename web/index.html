@@ -79,6 +79,8 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <input id="cash" inputmode="numeric" placeholder="Ej. 10.000.000">
 <label for="usado">Usado que entrega el cliente (vacío = financiar lo máximo)</label>
 <input id="usado" inputmode="numeric" placeholder="Ej. 15.000.000">
+<label for="gUsa">Gastos del usado (se suman solo si entrega usado)</label>
+<input id="gUsa" inputmode="numeric" value="120.000">
 <p class="hint">Precio y gastos de lista como referencia. Tocá cualquier importe para modificarlo.</p>
 <ul class="cost ed">
 <li><label for="price">Precio</label><input id="price" inputmode="numeric"></li>
@@ -279,10 +281,10 @@ function gastos(){const v=i=>$(i).value.trim();return{pat:(v("gPat")===""?3:num(
 const fmt=n=>Math.round(n).toLocaleString("es-AR");
 function setGastos(){const u=U[$("unit").value];totOv=null;$("gPat").value="3";$("gAr").value=fmt(u[2]);$("gFl").value=fmt(u[3]+u[4]);$("gGp").value=fmt(GP02);$("gConf").value=fmt(CONF);$("gSel").value="1,2";$("gQiva").value="21"}
 function calc(){
- const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),cmx=num($("cmax").value),usa=num($("usado").value),cash=efe+usa;
- const G0=gastos(),sum=price+G0.ar+G0.fl+G0.gp+price*G0.pat,base=totOv??sum;
+ const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),cmx=num($("cmax").value),usa=num($("usado").value),gus=usa?num($("gUsa").value):0,cash=efe+usa;
+ const G0=gastos(),sum=price+G0.ar+G0.fl+G0.gp+price*G0.pat,base=(totOv??sum)+gus;
  $("patAmt").textContent=f(price*G0.pat);if(totOv===null&&document.activeElement!==$("gTot"))$("gTot").value=fmt(sum);
- $("ucost").innerHTML=(totOv!==null?`<li><span class="hint">Total modificado a mano</span><span class="hint">la suma da ${f(sum)}</span></li>`:"")+(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
+ $("ucost").innerHTML=(totOv!==null?`<li><span class="hint">Total modificado a mano</span><span class="hint">la suma da ${f(sum)}</span></li>`:"")+(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Gastos del usado</span><b>+ ${f(gus)}</b></li><li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
 
  const G=[null],B=[null],Pv=[null];
  if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*(1+G0.iva)-G0.sel*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,fix:G0.conf,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
@@ -350,12 +352,12 @@ document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.c
 $("gReset").addEventListener("click",()=>{setPrice();calc()});
 $("gTot").addEventListener("input",()=>{const v=$("gTot").value.trim();totOv=v?num(v):null});
 ["price","gPat","gAr","gFl","gGp"].forEach(i=>$(i).addEventListener("input",()=>{totOv=null},true));
-for(const i of["price","gAr","gFl","gGp","gConf","gTot"])$(i).addEventListener("blur",()=>{const v=$(i).value.trim();if(v)$(i).value=fmt(num(v))});
+for(const i of["gUsa","price","gAr","gFl","gGp","gConf","gTot"])$(i).addEventListener("blur",()=>{const v=$(i).value.trim();if(v)$(i).value=fmt(num(v))});
 $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","gPat","gAr","gFl","gGp","gConf","gSel","gQiva","gTot","usado","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","gPat","gAr","gFl","gGp","gConf","gSel","gQiva","gTot","usado","gUsa","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 let extOk=false;
 const stat=(t,c="")=>{const e=$("bstat");e.textContent=t;e.className="hint "+c};
