@@ -40,6 +40,10 @@ aside h2{font-size:20px;display:flex;justify-content:space-between;align-items:c
 .cost li b{font-weight:600}
 .cost .tot{border:0;font-size:16px;padding-top:8px}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+label[for=bMax],label[for=pMax]{margin-top:4px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.modes button[aria-pressed=true],.sorts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.warn{background:var(--panel);border-left:4px solid var(--acc);padding:8px 12px;border-radius:4px;font-size:14px;margin:0 0 12px}
 .plans{max-height:260px;overflow:auto;margin-top:10px;font-size:14px}
 .plans label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:0;padding:6px 0;border-bottom:1px solid var(--line)}
 .plans input{width:18px;height:18px;margin-top:2px;flex:none}
@@ -63,6 +67,15 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 </section>
 
 <section>
+<h2>Bancos</h2>
+<div class="modes" role="group" aria-label="Datos de los bancos">
+<button type="button" data-m="gen" aria-pressed="true">Sin CUIL</button>
+<button type="button" data-m="cuil" aria-pressed="false">Con CUIL</button>
+</div>
+<p class="hint" id="mhint"></p>
+</section>
+
+<section>
 <h2>GPAT <span class="sw"><input type="checkbox" id="gOn" checked> usar</span></h2>
 <p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes.</p>
 <div class="plans" id="gplans"></div>
@@ -71,26 +84,21 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <section>
 <h2>Banco Nación <span class="sw"><input type="checkbox" id="bOn" checked> usar</span></h2>
 <label for="bMax">Monto máximo que le da al cliente</label>
-<input id="bMax" inputmode="numeric" value="50.000.000">
+<input id="bMax" inputmode="numeric">
 <label for="bOpts">Opciones, una por línea: tipo plazo tasa</label>
-<textarea id="bOpts">fija 54 46</textarea>
-<p class="hint">Ejemplo de tus capturas. Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
+<textarea id="bOpts"></textarea>
+<p class="hint">Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
 </section>
 
 <section>
 <h2>Banco Provincia <span class="sw"><input type="checkbox" id="pOn" checked> usar</span></h2>
 <div class="row2">
-<div><label for="pMax">Monto máximo</label><input id="pMax" inputmode="numeric" value="25.298.400"></div>
-<div><label for="pCuo">Cuota máx</label><input id="pCuo" inputmode="numeric" value="1.207.435"></div>
+<div><label for="pMax">Monto máximo</label><input id="pMax" inputmode="numeric"></div>
+<div><label for="pCuo">Cuota máx</label><input id="pCuo" inputmode="numeric"></div>
 </div>
 <label for="pOpts">Opciones, una por línea: tipo plazo tasa</label>
-<textarea id="pOpts">fija 12 55
-fija 24 55
-fija 36 55
-fija 48 55
-fija 60 55
-fija 72 55</textarea>
-<p class="hint">Ejemplo de tus capturas. Para UVA escribí por ejemplo: uva 48 9</p>
+<textarea id="pOpts"></textarea>
+<p class="hint">Para UVA escribí por ejemplo, uva 48 9. Vacío en máximo o cuota máx significa sin límite.</p>
 </section>
 </aside>
 
@@ -122,6 +130,7 @@ tr.det td{background:var(--panel);padding:12px}
 <div>
 <section class="res">
 <h2 id="head">Combinaciones</h2>
+<p class="warn" id="warn" hidden>Simulación sin CUIL con tasas generales de BNA y Provincia, sujeta a aprobación de cada banco.</p>
 <div class="top" id="top"></div>
 <div class="sorts" role="group" aria-label="Ordenar">
 <button data-s="cuota" aria-pressed="true">Cuota más baja</button>
@@ -195,6 +204,10 @@ const $=i=>document.getElementById(i);
 const f=n=>"$"+Math.round(n).toLocaleString("es-AR");
 const num=s=>{s=String(s||"").replace(/[^\d,]/g,"").replace(",",".");return s?+s:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const GEN={bMax:"50.000.000",bOpts:"fija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55"};
+const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA 46% de 42 a 72 meses, Provincia 55% de 12 a 72 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
+let mode="gen";
+function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
 let sort="cuota",shown=20,res=[],off=new Set();
 
 $("unit").innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u[0])} · ${f(u[1])}</option>`).join("");
@@ -218,8 +231,8 @@ function calc(){
 
  const G=[null],B=[null],Pv=[null];
  if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
- if($("bOn").checked){const mx=num($("bMax").value);opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i;B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:mx,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})})}
- if($("pOn").checked){const mx=num($("pMax").value),cm=num($("pCuo").value);opts($("pOpts").value).forEach(o=>{const c=fr(o.tna/1200,o.n);Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:cm?Math.min(mx,cm/c):mx,k:1,cpp:c,tot:o.n*c})})}
+ if($("bOn").checked){const mx=num($("bMax").value)||Infinity;opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i;B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:mx,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})})}
+ if($("pOn").checked){const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value);opts($("pOpts").value).forEach(o=>{const c=fr(o.tna/1200,o.n);Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:cm?Math.min(mx,cm/c):mx,k:1,cpp:c,tot:o.n*c})})}
 
  res=[];
  for(const g of G)for(const b of B)for(const p of Pv){
@@ -277,13 +290,16 @@ document.querySelector(".sorts").addEventListener("click",e=>{
  document.querySelectorAll(".sorts button").forEach(x=>x.setAttribute("aria-pressed",x===b));
  order();
 });
+document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.m===mode)return;setMode(b.dataset.m,true);shown=20;calc()});
 $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR")};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
 ["price","usado","cash","gOn","bOn","bMax","bOpts","pOn","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["bMax","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
+$("pOpts").addEventListener("input",()=>{shown=20;calc()});
 addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
-setPrice();drawPlans();calc();
+setPrice();setMode("gen",!$("bOpts").value);drawPlans();calc();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
