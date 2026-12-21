@@ -29,8 +29,11 @@ header{background:var(--ink);color:var(--bg);padding:18px 16px}
 header div{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
 header h1{font-size:clamp(26px,4vw,40px)}
 header p{margin:0;opacity:.75;font-size:14px}
-main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:auto;padding:16px}
+.setup{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+.right{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.right section{margin-bottom:0}
+@media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}}
 aside section,.res{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
 aside h2{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sw{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);font-family:Inter}
@@ -57,7 +60,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 </style>
 <header><div><h1>Calculador de financiación</h1><p>GPAT, Banco Nación y Banco Provincia combinados</p></div></header>
 <main>
-<aside>
+<aside class="setup">
 <section>
 <h2>Unidad</h2>
 <label for="unit">Versión</label>
@@ -79,6 +82,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <button type="button" id="gReset" class="lnk">Volver a los gastos de lista</button>
 <ul class="cost" id="ucost"></ul>
 </section>
+<div class="right">
 
 <section>
 <h2>Bancos</h2>
@@ -119,6 +123,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <p class="hint">Para UVA escribí por ejemplo, uva 48 9. Vacío en máximo o cuota máx significa sin límite.</p>
 <ul class="cap" id="pCap"></ul>
 </section>
+</div>
 </aside>
 
 <style>
