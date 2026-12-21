@@ -57,6 +57,7 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.busca button{background:var(--ink);color:var(--bg);border-color:var(--ink)}#bstat.ok{color:var(--ok)}#bstat.err{color:var(--acc)}
 .rcuil{margin-top:10px;font-size:13px}.rcuil td,.rcuil th{padding:6px 4px}.rcuil .cero td{color:var(--mut)}
 .sw+.sw{margin-left:10px}
+.conf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.conf label{margin:0;color:var(--ink);font-size:14px}.conf input{width:9em;text-align:right;padding:6px 8px}
 .cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .cap li b{font-weight:600}.cap .lim{color:var(--acc);font-size:12px}
@@ -85,7 +86,6 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <li><label for="gFl">Flete y formularios</label><input id="gFl" inputmode="numeric"></li>
 <li><label for="gGp">GP02 grabado</label><input id="gGp" inputmode="numeric"></li>
 <li class="tot"><label for="gTot">Total de la operación</label><input id="gTot" inputmode="numeric"></li>
-<li><label for="gConf">Confección de prenda, si hay GPAT</label><input id="gConf" inputmode="numeric"></li>
 </ul>
 <ul class="cost" id="ucost"></ul>
 <button type="button" id="gReset" class="lnk">Volver a precio y gastos de lista</button>
@@ -112,7 +112,8 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 
 <section>
 <h2>GPAT <span><span class="sw"><input type="checkbox" id="gOn" checked> usar</span></span></h2>
-<p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes.</p>
+<p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes. Quebranto, sellado y confección de prenda se descuentan del crédito.</p>
+<div class="conf"><label for="gConf">Confección de prenda</label><input id="gConf" inputmode="numeric"></div>
 <div class="plans" id="gplans"></div>
 </section>
 
@@ -280,17 +281,17 @@ function calc(){
  $("ucost").innerHTML=(totOv!==null?`<li><span class="hint">Total modificado a mano</span><span class="hint">la suma da ${f(sum)}</span></li>`:"")+(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
 
  const G=[null],B=[null],Pv=[null];
- if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
+ if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,fix:G0.conf,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
  {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).filter(o=>o.tipo==="UVA"?$("bUva").checked:$("bFija").checked).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
  {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
  for(const g of G)for(const b of B)for(const p of Pv){
   const srcs=[g,b,p].filter(Boolean);
-  const T=base+(g?G0.conf:0);
+  const T=base;
   let rem=Math.max(0,T-cash),ok=true;
   const parts=[...srcs].sort((x,y)=>x.tot/x.k-y.tot/y.k).map(s=>{
-   const net=Math.min(s.max*s.k,rem);rem-=net;const cap=net/s.k;
+   const fx=s.fix||0,net=Math.max(0,Math.min(s.max*s.k-fx,rem));rem-=net;const cap=net>0?(net+fx)/s.k:0;
    if(net<=0||(s.min&&cap<s.min))ok=false;
    return {s,cap,net,cuota:cap*s.cpp,pay:cap*s.tot};
   });
