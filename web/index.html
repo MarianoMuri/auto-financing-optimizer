@@ -82,7 +82,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <input id="cash" inputmode="numeric" placeholder="Ej. 10.000.000">
 <label for="usado">Usado que entrega el cliente (vacío = financiar lo máximo)</label>
 <input id="usado" inputmode="numeric" placeholder="Ej. 15.000.000">
-<p class="hint">Precio y gastos de lista como referencia. Tocá cualquier importe para modificarlo.</p>
+<p class="hint">Precio y gastos de lista como referencia. Podés modificar cualquier importe para esta cotización, al recargar la página vuelven los de lista.</p>
 <ul class="cost ed">
 <li><label for="price">Precio</label><input id="price" inputmode="numeric"></li>
 <li><label for="gPat">Patente e impuesto provincial <input id="gPat" class="pc" inputmode="decimal"> %</label><b id="patAmt"></b></li>
@@ -97,8 +97,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <li><label for="gQiva">Quebranto según plan + IVA <input id="gQiva" class="pc" inputmode="decimal"> %</label></li>
 </ul>
 <ul class="cost" id="ucost"></ul>
-<div class="acc"><button type="button" id="gSave">Guardar gastos</button><button type="button" id="gReset" class="lnk">Volver a precio y gastos de lista</button></div>
-<p class="hint" id="gMsg"></p>
+<div class="acc"><button type="button" id="gReset" class="lnk">Volver a precio y gastos de lista</button></div>
 </section>
 <div class="right">
 
@@ -137,7 +136,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <label for="bOpts">Una opción por línea, tipo plazo tasa</label>
 <textarea id="bOpts"></textarea>
 <p class="hint">Mínimo $1.000.000. La cuota incluye IVA sobre intereses. Opcional al final, monto máximo y cuota máxima.</p>
-<div class="acc"><button type="button" class="guardarT">Guardar tasas</button><button type="button" class="lnk fabT">Volver a las de fábrica</button></div>
+<div class="acc"><button type="button" class="lnk fabT">Volver a las tasas de lista</button></div>
 </details>
 <ul class="cap" id="bCap"></ul>
 </section>
@@ -153,7 +152,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <label for="pOpts">Una opción por línea, tipo plazo tasa</label>
 <textarea id="pOpts"></textarea>
 <p class="hint">Para UVA escribí por ejemplo, uva 48 9. Vacío en máximo o cuota máx significa sin límite.</p>
-<div class="acc"><button type="button" class="guardarT">Guardar tasas</button><button type="button" class="lnk fabT">Volver a las de fábrica</button></div>
+<div class="acc"><button type="button" class="lnk fabT">Volver a las tasas de lista</button></div>
 </details>
 <ul class="cap" id="pCap"></ul>
 </section>
@@ -269,7 +268,8 @@ const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por
 let mode="gen";
 function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";$("cuilBox").hidden=m!=="cuil";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bCuo:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
 const LS="afo_guardado_v1";
-const leerG=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}};
+try{localStorage.removeItem(LS)}catch(e){}
+const leerG=()=>({});
 const grabarG=d=>{try{localStorage.setItem(LS,JSON.stringify(d));return true}catch(e){return false}};
 let GEN0={...GEN};
 let sort="cuota",shown=20,res=[],off=new Set();
@@ -296,6 +296,7 @@ function setGastos(){const u=U[$("unit").value];$("gPat").value=String(DEF.pat).
  for(const [k,id] of [["pat","gPat"],["gp","gGp"],["conf","gConf"],["sel","gSel"],["iva","gQiva"],["usaRef","gUsaRef"]])if(gl[k]!=null)$(id).value=gl[k];
  if(pu.ar!=null)$("gAr").value=pu.ar;if(pu.fl!=null)$("gFl").value=pu.fl}
 function calc(){
+ if(!$("unit").options.length)return;
  const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),cmx=num($("cmax").value),usa=num($("usado").value),gus=num($("gUsa").value),cash=efe+usa;
  const G0=gastos(),sum=price+G0.ar+G0.fl+G0.gp+gus+price*G0.pat,base=sum;
  $("patAmt").textContent=f(price*G0.pat);$("gTot").textContent=f(sum);
@@ -369,14 +370,8 @@ const autoUsa=()=>{if(!usaOv)$("gUsa").value=fmt(num($("usado").value)?num($("gU
 $("gUsa").addEventListener("input",()=>{usaOv=$("gUsa").value.trim()!==""},true);
 ["usado","gUsaRef"].forEach(i=>$(i).addEventListener("input",()=>{usaOv=false;autoUsa()},true));
 autoUsa();
-const msg=(t)=>{$("gMsg").textContent=t;setTimeout(()=>{if($("gMsg").textContent===t)$("gMsg").textContent=""},4000)};
-$("gSave").addEventListener("click",()=>{const g=leerG(),u=U[$("unit").value];
- g.gastos={pat:$("gPat").value,gp:$("gGp").value,conf:$("gConf").value,sel:$("gSel").value,iva:$("gQiva").value,usaRef:$("gUsaRef").value};
- g.unidad=g.unidad||{};g.unidad[u[0]]={price:$("price").value,ar:$("gAr").value,fl:$("gFl").value};
- msg(grabarG(g)?"Guardado en este navegador. Precio, aranceles y flete quedan guardados para "+u[0]+".":"No se pudo guardar en este navegador.")});
-document.querySelectorAll(".guardarT").forEach(b=>b.addEventListener("click",()=>{const g=leerG();g.tasas={bOpts:$("bOpts").value,pOpts:$("pOpts").value};Object.assign(GEN,g.tasas);const ok=grabarG(g);b.textContent=ok?"Guardado":"No se pudo guardar";setTimeout(()=>b.textContent="Guardar tasas",2500)}));
-document.querySelectorAll(".fabT").forEach(b=>b.addEventListener("click",()=>{const g=leerG();delete g.tasas;grabarG(g);Object.assign(GEN,GEN0);$("bOpts").value=GEN0.bOpts;$("pOpts").value=GEN0.pOpts;shown=20;calc()}));
-$("gReset").addEventListener("click",()=>{const g=leerG();delete g.gastos;if(g.unidad)delete g.unidad[U[$("unit").value][0]];grabarG(g);setPrice();usaOv=false;autoUsa();calc()});
+document.querySelectorAll(".fabT").forEach(b=>b.addEventListener("click",()=>{Object.assign(GEN,GEN0);$("bOpts").value=GEN0.bOpts;$("pOpts").value=GEN0.pOpts;shown=20;calc()}));
+$("gReset").addEventListener("click",()=>{setPrice();usaOv=false;autoUsa();calc()});
 for(const i of["gUsa","gUsaRef","price","gAr","gFl","gGp","gConf"])$(i).addEventListener("blur",()=>{const v=$(i).value.trim();if(v)$(i).value=fmt(num(v))});
 $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
