@@ -74,6 +74,8 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <input id="cash" inputmode="numeric" placeholder="Ej. 10.000.000">
 <label for="usado">Usado que entrega el cliente (vacío = financiar lo máximo)</label>
 <input id="usado" inputmode="numeric" placeholder="Ej. 15.000.000">
+<label for="cmax">Cuota máxima total del cliente por mes (vacío = sin límite)</label>
+<input id="cmax" inputmode="numeric" placeholder="Ej. 900.000">
 <p class="hint">Precio y gastos de lista como referencia. Tocá cualquier importe para modificarlo.</p>
 <ul class="cost ed">
 <li><label for="price">Precio</label><input id="price" inputmode="numeric"></li>
@@ -145,6 +147,7 @@ th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 6
 td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr.r{cursor:pointer}tr.r:hover td{background:var(--panel)}
+tr.no td{background:light-dark(#fdeceb,#2b1a19)}
 tr.det td{background:var(--panel);padding:12px}
 .cmb div{white-space:nowrap}
 .tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;background:var(--panel);margin-left:4px}
@@ -172,7 +175,7 @@ tr.det td{background:var(--panel);padding:12px}
 <tbody id="rows"></tbody>
 </table></div>
 <button id="more" hidden>Ver más</button>
-<p class="hint">Si cargás el efectivo o el usado del cliente, primero aparecen las combinaciones que le alcanzan y al final las que no, marcadas en rojo. Mejor financiación = lo que el cliente paga de más por cada $100 que recibe. En UVA las cuotas se ajustan por inflación, así que el costo real será mayor al que se muestra. Montos aproximados, la aprobación final es de cada banco.</p>
+<p class="hint">Si cargás el efectivo, el usado o la cuota máxima del cliente, primero aparecen las combinaciones que le sirven y al final, marcadas en rojo, las que no le alcanzan o pasan su cuota máxima. Mejor financiación = lo que el cliente paga de más por cada $100 que recibe. En UVA las cuotas se ajustan por inflación, así que el costo real será mayor al que se muestra. Montos aproximados, la aprobación final es de cada banco.</p>
 </section>
 </div>
 </main>
@@ -260,7 +263,7 @@ function gastos(){const v=i=>$(i).value.trim();return{pat:(v("gPat")===""?3:num(
 const fmt=n=>Math.round(n).toLocaleString("es-AR");
 function setGastos(){const u=U[$("unit").value];totOv=null;$("gPat").value="3";$("gAr").value=fmt(u[2]);$("gFl").value=fmt(u[3]+u[4]);$("gGp").value=fmt(GP02);$("gConf").value=fmt(CONF)}
 function calc(){
- const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),usa=num($("usado").value),cash=efe+usa;
+ const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),cmx=num($("cmax").value),usa=num($("usado").value),cash=efe+usa;
  const G0=gastos(),sum=price+G0.ar+G0.fl+G0.gp+price*G0.pat,base=totOv??sum;
  $("patAmt").textContent=f(price*G0.pat);if(totOv===null&&document.activeElement!==$("gTot"))$("gTot").value=fmt(sum);
  $("ucost").innerHTML=(totOv!==null?`<li><span class="hint">Total modificado a mano</span><span class="hint">la suma da ${f(sum)}</span></li>`:"")+(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
@@ -282,14 +285,15 @@ function calc(){
   });
   if(!ok||!srcs.length)continue;
   const net=parts.reduce((a,x)=>a+x.net,0),pay=parts.reduce((a,x)=>a+x.pay,0);
-  res.push({parts,T,usa,entrega:T-net-usa,falta:cash?Math.max(0,T-net-cash):0,cuota:parts.reduce((a,x)=>a+x.cuota,0),costo:net?(pay-net)/net*100:0,uva:parts.some(x=>x.s.uva)});
+  const cuo=parts.reduce((a,x)=>a+x.cuota,0);
+  res.push({parts,T,usa,pasa:cmx&&cuo>cmx?cuo-cmx:0,entrega:T-net-usa,falta:cash?Math.max(0,T-net-cash):0,cuota:parts.reduce((a,x)=>a+x.cuota,0),costo:net?(pay-net)/net*100:0,uva:parts.some(x=>x.s.uva)});
  }
  order();
 }
 
 function order(){
  const k={cuota:r=>r.cuota,entrega:r=>r.entrega,costo:r=>r.costo}[sort];
- res.sort((a,b)=>(a.falta>0)-(b.falta>0)||k(a)-k(b)||a.entrega-b.entrega||a.cuota-b.cuota);
+ res.sort((a,b)=>((a.falta>0)||(a.pasa>0))-((b.falta>0)||(b.pasa>0))||k(a)-k(b)||a.entrega-b.entrega||a.cuota-b.cuota);
  draw();
 }
 
@@ -307,10 +311,10 @@ function draw(){
  $("head").textContent=`${res.length} combinaciones para ${u[0]}`;
  const best=(k)=>res.reduce((a,b)=>!a||k(b)<k(a)?b:a,null);
  const fin=res.filter(r=>r.parts.length);
- const ok=res.filter(r=>!r.falta),best2=k=>ok.reduce((a,b)=>!a||k(b)<k(a)?b:a,null),bc=best2(r=>r.cuota),be=best2(r=>r.entrega),bf=ok.reduce((a,b)=>!a||b.costo<a.costo?b:a,null);
+ const ok=res.filter(r=>!r.falta&&!r.pasa),best2=k=>ok.reduce((a,b)=>!a||k(b)<k(a)?b:a,null),bc=best2(r=>r.cuota),be=best2(r=>r.entrega),bf=ok.reduce((a,b)=>!a||b.costo<a.costo?b:a,null);
  $("top").innerHTML=[["Cuota más baja",bc&&f(bc.cuota)],["Menor entrega",be&&f(be.entrega)],["Menor costo financiero",bf&&bf.costo.toFixed(1).replace(".",",")+"%"]].map(([a,b])=>`<div><span>${a}</span><b>${b||"-"}</b></div>`).join("");
  const vis=res.slice(0,shown);
- $("rows").innerHTML=vis.map((r,i)=>`<tr class="r" data-i="${i}"><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span></div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div></td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No hay combinaciones con estos datos.</td></tr>`;
+ $("rows").innerHTML=vis.map((r,i)=>`<tr class="r${r.falta||r.pasa?" no":""}" data-i="${i}"><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span></div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div>${r.pasa?`<div class="hint" style="color:var(--acc)">pasa el máximo por ${f(r.pasa)}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No hay combinaciones con estos datos.</td></tr>`;
  $("more").hidden=res.length<=shown;
 }
 
@@ -335,7 +339,7 @@ $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","gOn","bOn","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","bOn","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 ["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":r.parts.map(x=>`${x.s.src} ${f(x.cuota)}`).join(" + ")+" = "+f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
