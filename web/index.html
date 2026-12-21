@@ -103,7 +103,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 </div>
 <label for="bOpts">Opciones, una por línea: tipo plazo tasa</label>
 <textarea id="bOpts"></textarea>
-<p class="hint">Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
+<p class="hint">Solo cuota fija, BNA no ofrece UVA. Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
 <ul class="cap" id="bCap"></ul>
 </section>
 
@@ -255,7 +255,7 @@ function calc(){
 
  const G=[null],B=[null],Pv=[null];
  if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
- {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
+ {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).filter(o=>o.tipo!=="UVA").forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
  {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
