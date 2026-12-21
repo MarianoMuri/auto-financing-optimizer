@@ -351,7 +351,6 @@ $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.c
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
 ["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
-["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 let extOk=false;
 const stat=(t,c="")=>{const e=$("bstat");e.textContent=t;e.className="hint "+c};
