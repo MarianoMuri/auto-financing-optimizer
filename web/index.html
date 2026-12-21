@@ -44,6 +44,7 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .modes button[aria-pressed=true],.sorts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .warn{background:var(--panel);border-left:4px solid var(--acc);padding:8px 12px;border-radius:4px;font-size:14px;margin:0 0 12px}
+.tipos{display:flex;gap:18px;margin-top:8px}.tipos label{margin:0}
 .cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .cap li b{font-weight:600}.cap .lim{color:var(--acc);font-size:12px}
@@ -98,6 +99,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 
 <section>
 <h2>Banco Provincia <span class="sw"><input type="checkbox" id="pOn" checked> usar</span></h2>
+<div class="tipos"><label class="sw"><input type="checkbox" id="pFija" checked> Cuotas fijas</label><label class="sw"><input type="checkbox" id="pUva" checked> UVA</label></div>
 <div class="row2">
 <div><label for="pMax">Monto máximo</label><input id="pMax" inputmode="numeric"></div>
 <div><label for="pCuo">Cuota máx</label><input id="pCuo" inputmode="numeric"></div>
@@ -241,7 +243,7 @@ function calc(){
  const G=[null],B=[null],Pv=[null];
  if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
  {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
- {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).forEach(o=>{const c=fr(o.tna/1200,o.n),m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
+ {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
  for(const g of G)for(const b of B)for(const p of Pv){
@@ -304,7 +306,7 @@ $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR")};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","usado","cash","gOn","bOn","bMax","bCuo","bOpts","pOn","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","usado","cash","gOn","bOn","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 ["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":r.parts.map(x=>`${x.s.src} ${f(x.cuota)}`).join(" + ")+" = "+f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
