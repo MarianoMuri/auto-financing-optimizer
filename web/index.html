@@ -55,6 +55,8 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .tipos{display:flex;gap:18px;margin-top:8px}.tipos label{margin:0}
 .gh{font-size:16px;margin:16px 0 0}.gg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--mut);text-decoration:underline;font-size:14px}
 .busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.busca button{background:var(--ink);color:var(--bg);border-color:var(--ink)}#bstat.ok{color:var(--ok)}#bstat.err{color:var(--acc)}
+.rcuil{margin-top:10px;font-size:13px}.rcuil td,.rcuil th{padding:6px 4px}.rcuil .cero td{color:var(--mut)}
+.sw+.sw{margin-left:10px}
 .cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .cap li b{font-weight:600}.cap .lim{color:var(--acc);font-size:12px}
@@ -97,22 +99,25 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <button type="button" data-m="cuil" aria-pressed="false">Con CUIL</button>
 </div>
 <p class="hint" id="mhint"></p>
-<label for="cuil">Buscar por CUIL en BNA y Provincia</label>
+<div id="cuilBox" hidden>
+<label for="cuil">CUIL del cliente</label>
 <div class="busca"><input id="cuil" inputmode="numeric" placeholder="20123456783" maxlength="13"><button type="button" id="buscar">Buscar</button></div>
-<p class="hint" id="bstat">Necesita la extensión de Chrome y la sesión abierta en BNA +Autos y en Provincia.</p>
+<p class="hint" id="bstat">Busca en BNA +Autos y en Provincia. Tenés que tener la sesión abierta en los dos portales.</p>
+<table class="rcuil" id="rcuil" hidden><thead><tr><th>Banco</th><th class="n">Le da hasta</th><th class="n">Cuota máx</th><th class="n">Tasa</th><th>Plazos</th></tr></thead><tbody></tbody></table>
+</div>
 <label for="cmax">Cuota máxima combinada (vacío = sin límite)</label>
 <input id="cmax" inputmode="numeric" placeholder="Ej. 900.000">
 <p class="hint">Lo máximo que puede pagar el cliente por mes, sumando GPAT, BNA y Pcia.</p>
 </section>
 
 <section>
-<h2>GPAT <span class="sw"><input type="checkbox" id="gOn" checked> usar</span></h2>
+<h2>GPAT <span><span class="sw"><input type="checkbox" id="gOn" checked> usar</span><span class="sw"><input type="checkbox" id="gReq"> obligatorio</span></span></h2>
 <p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes.</p>
 <div class="plans" id="gplans"></div>
 </section>
 
 <section>
-<h2>Banco Nación <span class="sw"><input type="checkbox" id="bOn" checked> usar</span></h2>
+<h2>Banco Nación <span><span class="sw"><input type="checkbox" id="bOn" checked> usar</span><span class="sw"><input type="checkbox" id="bReq"> obligatorio</span></span></h2>
 <div class="tipos"><label class="sw"><input type="checkbox" id="bFija" checked> Cuotas fijas</label><label class="sw"><input type="checkbox" id="bUva" checked> UVA</label></div>
 <div class="row2">
 <div><label for="bMax">Monto máximo</label><input id="bMax" inputmode="numeric"></div>
@@ -125,7 +130,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 </section>
 
 <section>
-<h2>Banco Provincia <span class="sw"><input type="checkbox" id="pOn" checked> usar</span></h2>
+<h2>Banco Provincia <span><span class="sw"><input type="checkbox" id="pOn" checked> usar</span><span class="sw"><input type="checkbox" id="pReq"> obligatorio</span></span></h2>
 <div class="tipos"><label class="sw"><input type="checkbox" id="pFija" checked> Cuotas fijas</label><label class="sw"><input type="checkbox" id="pUva" checked> UVA</label></div>
 <div class="row2">
 <div><label for="pMax">Monto máximo</label><input id="pMax" inputmode="numeric"></div>
@@ -246,7 +251,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const GEN={bMax:"50.000.000",bCuo:"",bOpts:"fija 12 46\nfija 18 46\nfija 24 46\nfija 30 46\nfija 36 46\nfija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46\nuva 12 25\nuva 18 25\nuva 24 25\nuva 30 25\nuva 36 25\nuva 42 25\nuva 48 25\nuva 54 25\nuva 60 25",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55\nuva 12 6\nuva 18 6\nuva 24 6\nuva 36 6\nuva 48 6"};
 const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA fija 46% de 12 a 72 meses y UVA 25% de 12 a 60 meses, Provincia fija 55% de 12 a 72 meses y UVA 6% de 12 a 48 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
 let mode="gen";
-function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bCuo:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
+function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";$("cuilBox").hidden=m!=="cuil";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bCuo:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
 let sort="cuota",shown=20,res=[],off=new Set();
 
 $("unit").innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u[0])}</option>`).join("");
@@ -280,7 +285,9 @@ function calc(){
  {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
+ const rq={g:$("gReq").checked,b:$("bReq").checked,p:$("pReq").checked};
  for(const g of G)for(const b of B)for(const p of Pv){
+  if((rq.g&&!g)||(rq.b&&!b)||(rq.p&&!p))continue;
   const srcs=[g,b,p].filter(Boolean);
   const T=base+(g?G0.conf:0);
   let rem=Math.max(0,T-cash),ok=true;
@@ -337,6 +344,7 @@ document.querySelector(".sorts").addEventListener("click",e=>{
  order();
 });
 document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.m===mode)return;setMode(b.dataset.m,true);shown=20;calc()});
+for(const k of["g","b","p"]){$(k+"Req").addEventListener("change",()=>{if($(k+"Req").checked&&!$(k+"On").checked){$(k+"On").checked=true;calc()}});$(k+"On").addEventListener("change",()=>{if(!$(k+"On").checked&&$(k+"Req").checked){$(k+"Req").checked=false;calc()}})}
 $("gReset").addEventListener("click",()=>{setPrice();calc()});
 $("gTot").addEventListener("input",()=>{const v=$("gTot").value.trim();totOv=v?num(v):null});
 ["price","gPat","gAr","gFl","gGp"].forEach(i=>$(i).addEventListener("input",()=>{totOv=null},true));
@@ -345,7 +353,7 @@ $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR");setGastos()};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","bOn","bFija","bUva","bMax","bCuo","bOpts","pOn","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["price","gPat","gAr","gFl","gGp","gConf","gTot","usado","cash","cmax","gOn","gReq","bOn","bReq","bFija","bUva","bMax","bCuo","bOpts","pOn","pReq","pFija","pUva","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
 ["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
 let extOk=false;
@@ -367,7 +375,11 @@ function aplicarBusqueda(res){
   else{x.plazos.forEach(p=>pl.push(`${t} ${p} ${x.tasa} ${Math.floor(x.monto)} ${Math.round(x.cuota)}`));notas.push(`Pcia ${t} hasta ${f(x.monto)}, cuota máx ${f(x.cuota)}`)}}
  $("pOpts").value=pl.join("\n");
  shown=20;calc();
- stat("Listo. "+notas.join(" · "),"ok");
+ const filas=[],rg=a=>a.length?`${Math.min(...a)} a ${Math.max(...a)} meses`:"";
+ if(b.ofertas&&b.ofertas.length)b.ofertas.forEach(o=>{const tope=Math.min(...(o.plazosAlMax.length?o.plazosAlMax:o.plazos));filas.push([`BNA ${o.uva?"UVA":"fija"}`,f(o.max),f(o.max*cppB(o.tna,tope)),o.tna+"%",rg(o.plazos)])});else if(!b.error)filas.push(["BNA","$0","","","sin oferta"]);
+ for(const [k,t] of [["fija","fija"],["uva","UVA"]]){const x=pc[k]||{};if(x.plazos)filas.push([`Pcia ${t}`,f(x.monto),f(x.cuota),x.tasa+"%",rg(x.plazos)]);else if(!x.error)filas.push([`Pcia ${t}`,"$0","","","sin oferta"])}
+ $("rcuil").hidden=!filas.length;$("rcuil").tBodies[0].innerHTML=filas.map(r=>`<tr class="${r[1]==="$0"?"cero":""}"><td>${esc(r[0])}</td><td class="n"><b>${esc(r[1])}</b></td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("");
+ stat("Listo. Las combinaciones de abajo ya usan estos montos."+(notas.some(n=>/sesión|error/i.test(n))?" Ojo, "+notas.filter(n=>/sesión/i.test(n)).join(", "):""),"ok");
 }
 addEventListener("message",e=>{if(e.source!==window||!e.data)return;const d=e.data;if(d.type==="AFO_LISTO")extOk=true;if(d.type==="AFO_PROGRESO")stat(d.texto);if(d.type==="AFO_RESULTADO"){$("buscar").disabled=false;aplicarBusqueda(d.res)}});
 $("buscar").addEventListener("click",()=>{const c=$("cuil").value.replace(/\D/g,"");if(c.length!==11){stat("El CUIL tiene que tener 11 números","err");return}
