@@ -74,8 +74,6 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <input id="cash" inputmode="numeric" placeholder="Ej. 10.000.000">
 <label for="usado">Usado que entrega el cliente (vacío = financiar lo máximo)</label>
 <input id="usado" inputmode="numeric" placeholder="Ej. 15.000.000">
-<label for="cmax">Cuota máxima total del cliente por mes (vacío = sin límite)</label>
-<input id="cmax" inputmode="numeric" placeholder="Ej. 900.000">
 <p class="hint">Precio y gastos de lista como referencia. Tocá cualquier importe para modificarlo.</p>
 <ul class="cost ed">
 <li><label for="price">Precio</label><input id="price" inputmode="numeric"></li>
@@ -98,6 +96,9 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <button type="button" data-m="cuil" aria-pressed="false">Con CUIL</button>
 </div>
 <p class="hint" id="mhint"></p>
+<label for="cmax">Cuota máxima combinada (vacío = sin límite)</label>
+<input id="cmax" inputmode="numeric" placeholder="Ej. 900.000">
+<p class="hint">Lo máximo que puede pagar el cliente por mes, sumando GPAT, BNA y Pcia.</p>
 </section>
 
 <section>
