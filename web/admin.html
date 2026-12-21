@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administrar calculador</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f3,#16191c);--card:light-dark(#fff,#1d2125);--ink:light-dark(#111,#eef1f3);--mut:light-dark(#4d565e,#9aa4ad);--line:light-dark(#c3cbd2,#353c42);--acc:#e8251a;--ok:light-dark(#0a7a3c,#4fd18a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;margin:0}
+header{background:var(--ink);color:var(--bg);padding:18px 16px}
+header div{max-width:1240px;margin:auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+header a{color:var(--bg)}
+main{max-width:1240px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:20px;margin-bottom:8px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,textarea,button{font:inherit;font-size:15px;color:inherit}
+input,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+textarea{min-height:140px;font-family:ui-monospace,Menlo,monospace}
+button{min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;padding:6px 4px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:3px 4px;border-bottom:1px solid var(--line)}
+td input{padding:5px 6px;font-size:13px}
+td.x button{min-height:30px;padding:0 8px;color:var(--acc)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+#st.ok{color:var(--ok)}#st.err{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div><h1>Administrar calculador</h1><a href="./">Volver al calculador</a></div></header>
+<main>
+
+<section>
+<h2>Acceso</h2>
+<p class="hint">Solo quien tenga la llave de GitHub puede guardar. Los vendedores pueden ver esta página pero no cambiar nada. La llave se guarda solo en este navegador.</p>
+<label for="tok">Llave de GitHub (token)</label>
+<input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+<p class="hint">Se crea una sola vez en github.com, Settings, Developer settings, Fine grained tokens, con acceso al repo auto-financing-optimizer y permiso Contents, Read and write.</p>
+</section>
+
+<div class="two">
+<section>
+<h2>Gastos generales</h2>
+<div class="grid">
+<div><label for="cPat">Patente e impuesto provincial %</label><input id="cPat" inputmode="decimal"></div>
+<div><label for="cGp">GP02 grabado</label><input id="cGp" inputmode="numeric"></div>
+<div><label for="cConf">Confección de prenda</label><input id="cConf" inputmode="numeric"></div>
+<div><label for="cSel">Sellado de prenda %</label><input id="cSel" inputmode="decimal"></div>
+<div><label for="cIva">IVA del quebranto %</label><input id="cIva" inputmode="decimal"></div>
+<div><label for="cUsa">Gastos del usado</label><input id="cUsa" inputmode="numeric"></div>
+</div>
+</section>
+<section>
+<h2>Tasas generales, sin CUIL</h2>
+<label for="cBmax">BNA monto máximo</label><input id="cBmax" inputmode="numeric">
+<div class="two">
+<div><label for="cBna">BNA, una línea por plazo</label><textarea id="cBna"></textarea></div>
+<div><label for="cPcia">Provincia, una línea por plazo</label><textarea id="cPcia"></textarea></div>
+</div>
+<p class="hint">Formato, tipo plazo tasa. Ejemplo, fija 48 46 o uva 36 6.</p>
+</section>
+</div>
+
+<section>
+<h2>Unidades y precios</h2>
+<div class="scroll"><table id="tU"><thead><tr><th>Versión</th><th>Precio</th><th>Aranceles</th><th>Formularios</th><th>Flete</th><th>Grupos GPAT</th><th>Etiqueta</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="hint">Grupos GPAT separados por coma (ej. onixall, onix). Etiqueta sirve para planes exclusivos por versión (lt, rs, prem, cs).</p>
+<button type="button" id="addU">Agregar versión</button>
+</section>
+
+<section>
+<h2>Planes GPAT</h2>
+<div class="scroll"><table id="tP"><thead><tr><th>Grupo</th><th>Nombre</th><th>Plazo</th><th>TNA %</th><th>Tope</th><th>Coef. x mil</th><th>Quebranto %</th><th>Solo etiqueta</th><th>Excluye</th><th></th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="addP">Agregar plan</button>
+</section>
+
+<div class="bar"><button type="button" class="pri" id="save">Guardar y publicar</button><span id="st"></span></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const REPO="MarianoMuri/auto-financing-optimizer",RUTA="web/config.json";
+const num=v=>{v=String(v??"").trim();if(!v)return 0;return +v.replace(/\./g,"").replace(",",".")};
+const fmt=n=>n===""||n==null?"":Math.round(+n).toLocaleString("es-AR");
+const dec=n=>String(n??"").replace(".",",");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const st=(t,c="")=>{$("st").textContent=t;$("st").className=c};
+try{$("tok").value=localStorage.getItem("afo_token")||""}catch(e){}
+$("tok").addEventListener("change",()=>{try{localStorage.setItem("afo_token",$("tok").value.trim())}catch(e){}});
+
+const colU=["nombre","precio","aranceles","formularios","flete","grupos","etiqueta"];
+const colP=["grupo","nombre","plazo","tna","tope","coeficiente","quebranto","solo","excluye"];
+const money=new Set(["precio","aranceles","formularios","flete","tope"]);
+const fila=(cols,o)=>`<tr>${cols.map(k=>{let v=o[k];if(k==="grupos")v=(v||[]).join(", ");else if(money.has(k))v=fmt(v);else if(typeof v==="number")v=dec(v);return `<td><input data-k="${k}" value="${esc(v??"")}" aria-label="${k}"></td>`}).join("")}<td class="x"><button type="button" aria-label="Borrar fila">Borrar</button></td></tr>`;
+const leerTabla=(id,cols)=>[...$(id).tBodies[0].rows].map(tr=>{const o={};tr.querySelectorAll("input").forEach(i=>{const k=i.dataset.k,v=i.value.trim();
+ if(k==="grupos")o[k]=v?v.split(",").map(x=>x.trim()).filter(Boolean):[];
+ else if(["nombre","grupo","etiqueta"].includes(k))o[k]=v;
+ else if(["solo","excluye"].includes(k))o[k]=v||null;
+ else o[k]=num(v)});return o}).filter(o=>o.nombre);
+["tU","tP"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.closest("td.x button"))e.target.closest("tr").remove()}));
+$("addU").addEventListener("click",()=>$("tU").tBodies[0].insertAdjacentHTML("beforeend",fila(colU,{grupos:[]})));
+$("addP").addEventListener("click",()=>$("tP").tBodies[0].insertAdjacentHTML("beforeend",fila(colP,{})));
+
+function mostrar(c){
+ const g=c.gastos||{},t=c.tasasGenerales||{};
+ $("cPat").value=dec(g.patente);$("cGp").value=fmt(g.gp02);$("cConf").value=fmt(g.confeccion);$("cSel").value=dec(g.sellado);$("cIva").value=dec(g.ivaQuebranto);$("cUsa").value=fmt(g.gastosUsado);
+ $("cBmax").value=t.bnaMonto||"";$("cBna").value=t.bna||"";$("cPcia").value=t.provincia||"";
+ $("tU").tBodies[0].innerHTML=(c.unidades||[]).map(o=>fila(colU,o)).join("");
+ $("tP").tBodies[0].innerHTML=(c.planesGPAT||[]).map(o=>fila(colP,o)).join("");
+}
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function armar(){
+ return {actualizado:hoy(),
+  gastos:{patente:num($("cPat").value),gp02:num($("cGp").value),confeccion:num($("cConf").value),sellado:num($("cSel").value),ivaQuebranto:num($("cIva").value),gastosUsado:num($("cUsa").value)},
+  tasasGenerales:{bnaMonto:$("cBmax").value.trim(),bna:$("cBna").value.trim(),provincia:$("cPcia").value.trim()},
+  unidades:leerTabla("tU",colU),planesGPAT:leerTabla("tP",colP)};
+}
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+$("save").addEventListener("click",async()=>{
+ const tok=$("tok").value.trim();if(!tok){st("Falta la llave de GitHub arriba de todo.","err");return}
+ try{localStorage.setItem("afo_token",tok)}catch(e){}
+ const cfg=armar();if(!cfg.unidades.length){st("No hay unidades cargadas.","err");return}
+ st("Guardando...");
+ const api="https://api.github.com/repos/"+REPO+"/contents/"+RUTA,h={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+ try{
+  const cur=await fetch(api+"?ref=main",{headers:h});if(!cur.ok)throw new Error(cur.status===401?"La llave no es válida":cur.status===404?"La llave no tiene acceso al repo":"Error "+cur.status);
+  const sha=(await cur.json()).sha;
+  const r=await fetch(api,{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({message:"Actualizo datos del calculador",content:b64(JSON.stringify(cfg,null,1)),sha,branch:"main"})});
+  if(!r.ok)throw new Error(r.status===403?"La llave no tiene permiso para escribir":"Error "+r.status);
+  st("Listo. En uno o dos minutos todos los vendedores ven los datos nuevos.","ok");
+ }catch(e){st("No se pudo guardar. "+e.message,"err")}
+});
+fetch("config.json",{cache:"no-store"}).then(r=>r.json()).then(mostrar).catch(()=>st("No pude leer config.json","err"));
+}
+</script>
+</body>
+</html>

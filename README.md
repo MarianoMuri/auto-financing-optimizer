@@ -19,10 +19,14 @@ Abrir `web/index.html` en el navegador. No necesita servidor ni conexión a inte
 ## Estructura
 
 ```
-web/          calculador (HTML, CSS y JavaScript en un solo archivo)
+web/          calculador (index.html), datos (config.json) y administración (admin.html)
 extension/    extensión de Chrome que busca por CUIL en BNA y Provincia
 docs/         planificación por sprints
 ```
+
+## Datos y administración
+
+Precios, aranceles, planes GPAT, tasas generales y gastos están en `web/config.json`. Se editan desde `web/admin.html` con una llave de GitHub, así que solo el dueño del repo puede cambiarlos y todos los vendedores ven lo mismo.
 
 ## Fórmulas
 

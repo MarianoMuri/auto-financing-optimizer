@@ -1,0 +1,1190 @@
+{
+ "actualizado": "2026-12-21",
+ "gastos": {
+  "patente": 3,
+  "gp02": 90000,
+  "confeccion": 51000,
+  "sellado": 1.2,
+  "ivaQuebranto": 21,
+  "gastosUsado": 120000
+ },
+ "tasasGenerales": {
+  "bnaMonto": "50.000.000",
+  "bna": "fija 12 46\nfija 18 46\nfija 24 46\nfija 30 46\nfija 36 46\nfija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46\nuva 12 25\nuva 18 25\nuva 24 25\nuva 30 25\nuva 36 25\nuva 42 25\nuva 48 25\nuva 54 25\nuva 60 25",
+  "provincia": "fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55\nuva 12 6\nuva 18 6\nuva 24 6\nuva 36 6\nuva 48 6"
+ },
+ "unidades": [
+  {
+   "nombre": "Onix 1RS 1.0T AT",
+   "precio": 33950000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 980000,
+   "grupos": [
+    "onixall",
+    "onix"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Onix 1.0T LT MT",
+   "precio": 29300000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 980000,
+   "grupos": [
+    "onixall",
+    "onix"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Onix 1.0T Activ AT",
+   "precio": 31900000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 980000,
+   "grupos": [
+    "onixall",
+    "onix"
+   ],
+   "etiqueta": "gastos tomados de Onix"
+  },
+  {
+   "nombre": "Onix 1.0T AT Premier",
+   "precio": 34200000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 980000,
+   "grupos": [
+    "onixall",
+    "onix"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Onix Plus 1.0T LT MT",
+   "precio": 29300000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 982000,
+   "grupos": [
+    "onixall"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Onix Plus LTZ 1.0 AT",
+   "precio": 31500000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 982000,
+   "grupos": [
+    "onixall"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Onix Plus 1.0T AT Premier",
+   "precio": 33900000,
+   "aranceles": 620000,
+   "formularios": 220000,
+   "flete": 982000,
+   "grupos": [
+    "onixall"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Tracker 1.2T LT AT",
+   "precio": 34900000,
+   "aranceles": 1100000,
+   "formularios": 260000,
+   "flete": 1500000,
+   "grupos": [
+    "tracker"
+   ],
+   "etiqueta": "lt"
+  },
+  {
+   "nombre": "Tracker 1.2T AT LTZ",
+   "precio": 38500000,
+   "aranceles": 1100000,
+   "formularios": 260000,
+   "flete": 1500000,
+   "grupos": [
+    "tracker"
+   ],
+   "etiqueta": "lt"
+  },
+  {
+   "nombre": "Tracker 1.2T AT Premier 2026",
+   "precio": 39000000,
+   "aranceles": 1200000,
+   "formularios": 260000,
+   "flete": 1500000,
+   "grupos": [
+    "tracker"
+   ],
+   "etiqueta": "lt"
+  },
+  {
+   "nombre": "Tracker 1.2T AT Premier 2027",
+   "precio": 41300000,
+   "aranceles": 1200000,
+   "formularios": 260000,
+   "flete": 1500000,
+   "grupos": [
+    "tracker"
+   ],
+   "etiqueta": "lt"
+  },
+  {
+   "nombre": "Tracker RS AT",
+   "precio": 37500000,
+   "aranceles": 1100000,
+   "formularios": 260000,
+   "flete": 1500000,
+   "grupos": [
+    "tracker"
+   ],
+   "etiqueta": "rs"
+  },
+  {
+   "nombre": "Montana 1.2 LT AT",
+   "precio": 37500000,
+   "aranceles": 650000,
+   "formularios": 280000,
+   "flete": 1500000,
+   "grupos": [
+    "montana"
+   ],
+   "etiqueta": "lt"
+  },
+  {
+   "nombre": "Montana 1.2T Premier AT 2026",
+   "precio": 39900000,
+   "aranceles": 690000,
+   "formularios": 280000,
+   "flete": 1500000,
+   "grupos": [
+    "montana"
+   ],
+   "etiqueta": "prem"
+  },
+  {
+   "nombre": "Montana 1.2T Premier AT 2027",
+   "precio": 41900000,
+   "aranceles": 690000,
+   "formularios": 280000,
+   "flete": 1500000,
+   "grupos": [
+    "montana"
+   ],
+   "etiqueta": "prem"
+  },
+  {
+   "nombre": "Spin 1.8 N LT MT",
+   "precio": 33400000,
+   "aranceles": 980000,
+   "formularios": 200000,
+   "flete": 1100000,
+   "grupos": [
+    "spin"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Spin 1.8 N Premier AT 7A",
+   "precio": 37900000,
+   "aranceles": 980000,
+   "formularios": 200000,
+   "flete": 1100000,
+   "grupos": [
+    "spin"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X2 WT",
+   "precio": 44400000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [
+    "s10wt"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "S10 CS 2.8 TD 4X4 WT MT",
+   "precio": 43800000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [
+    "s10wt"
+   ],
+   "etiqueta": "cs"
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X4 WT MT",
+   "precio": 48900000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [
+    "s10wt"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X4 WT AT",
+   "precio": 52900000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [
+    "s10wt"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X4 Z71 AT",
+   "precio": 59900000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [
+    "s10wt"
+   ],
+   "etiqueta": "gastos tomados de WT"
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X4 LTZ AT",
+   "precio": 61900000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [
+    "s10ltz"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X4 HC AT",
+   "precio": 66900000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1800000,
+   "grupos": [
+    "s10ltz"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "S10 CD 2.8 TD 4X4 Trailboss AT",
+   "precio": 63950000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1800000,
+   "grupos": [
+    "s10ltz"
+   ],
+   "etiqueta": "gastos tomados de HC"
+  },
+  {
+   "nombre": "Spark EUV Activ",
+   "precio": 34900000,
+   "aranceles": 690000,
+   "formularios": 220000,
+   "flete": 950000,
+   "grupos": [
+    "spark"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Sonic 1.0T RS AT",
+   "precio": 36700000,
+   "aranceles": 1100000,
+   "formularios": 220000,
+   "flete": 1500000,
+   "grupos": [
+    "sonic"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Sonic 1.0T Premier AT",
+   "precio": 35800000,
+   "aranceles": 1100000,
+   "formularios": 220000,
+   "flete": 1500000,
+   "grupos": [
+    "sonic"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Trailblazer 2.8 4X4 HC AT",
+   "precio": 72900000,
+   "aranceles": 2100000,
+   "formularios": 390000,
+   "flete": 2500000,
+   "grupos": [
+    "tb"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Captiva PHEV",
+   "precio": 50500000,
+   "aranceles": 1900000,
+   "formularios": 290000,
+   "flete": 2300000,
+   "grupos": [
+    "captiva"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Silverado Z71 Trail Boss",
+   "precio": 102000000,
+   "aranceles": 2100000,
+   "formularios": 370000,
+   "flete": 2500000,
+   "grupos": [
+    "silv"
+   ],
+   "etiqueta": ""
+  },
+  {
+   "nombre": "Silverado High Country",
+   "precio": 110000000,
+   "aranceles": 2100000,
+   "formularios": 370000,
+   "flete": 2500000,
+   "grupos": [
+    "silv"
+   ],
+   "etiqueta": ""
+  }
+ ],
+ "planesGPAT": [
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 25000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 18m 9,9%",
+   "plazo": 18,
+   "tna": 9.9,
+   "tope": 18000000,
+   "coeficiente": 61.657,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 18m 15,9%",
+   "plazo": 18,
+   "tna": 15.9,
+   "tope": 26500000,
+   "coeficiente": 65.451,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 24m 20,9%",
+   "plazo": 24,
+   "tna": 20.9,
+   "tope": 20000000,
+   "coeficiente": 54.804,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 30m 24,9%",
+   "plazo": 30,
+   "tna": 24.9,
+   "tope": 22000000,
+   "coeficiente": 49.234,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 36m 24,9%",
+   "plazo": 36,
+   "tna": 24.9,
+   "tope": 24000000,
+   "coeficiente": 43.825,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onixall",
+   "nombre": "Promo 48m 26,9%",
+   "plazo": 48,
+   "tna": 26.9,
+   "tope": 25500000,
+   "coeficiente": 38.66,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onix",
+   "nombre": "Exclusivo Onix 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 22000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onix",
+   "nombre": "Exclusivo Onix 24m 0%",
+   "plazo": 24,
+   "tna": 0,
+   "tope": 20000000,
+   "coeficiente": 41.667,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onix",
+   "nombre": "Exclusivo Onix 36m 0%",
+   "plazo": 36,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 27.778,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "onix",
+   "nombre": "Diferido Onix 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 25000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "sonic",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 28000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "sonic",
+   "nombre": "Promo 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 25000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "sonic",
+   "nombre": "Promo 24m 0%",
+   "plazo": 24,
+   "tna": 0,
+   "tope": 22000000,
+   "coeficiente": 41.667,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "sonic",
+   "nombre": "Promo 36m 0%",
+   "plazo": 36,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 27.778,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 27000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 18m 9,9%",
+   "plazo": 18,
+   "tna": 9.9,
+   "tope": 18000000,
+   "coeficiente": 61.657,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 18m 15,9%",
+   "plazo": 18,
+   "tna": 15.9,
+   "tope": 26500000,
+   "coeficiente": 65.451,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 24m 20,9%",
+   "plazo": 24,
+   "tna": 20.9,
+   "tope": 20000000,
+   "coeficiente": 54.804,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 30m 24,9%",
+   "plazo": 30,
+   "tna": 24.9,
+   "tope": 22000000,
+   "coeficiente": 49.234,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 36m 22,9%",
+   "plazo": 36,
+   "tna": 22.9,
+   "tope": 32000000,
+   "coeficiente": 42.447,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Promo 48m 25,9%",
+   "plazo": 48,
+   "tna": 25.9,
+   "tope": 34000000,
+   "coeficiente": 37.932,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Exclusivo 18m 0% LT LTZ Premier",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 26000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": "lt",
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Exclusivo 24m 0% LT LTZ Premier",
+   "plazo": 24,
+   "tna": 0,
+   "tope": 19000000,
+   "coeficiente": 41.667,
+   "quebranto": 16,
+   "solo": "lt",
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Exclusivo 36m 0%",
+   "plazo": 36,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 27.778,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Exclusivo RS 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 28000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": "rs",
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Exclusivo RS 24m 0%",
+   "plazo": 24,
+   "tna": 0,
+   "tope": 22000000,
+   "coeficiente": 41.667,
+   "quebranto": 16,
+   "solo": "rs",
+   "excluye": null
+  },
+  {
+   "grupo": "tracker",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 27000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 24000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Promo 18m 9,9%",
+   "plazo": 18,
+   "tna": 9.9,
+   "tope": 18000000,
+   "coeficiente": 61.657,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Promo 18m 15,9%",
+   "plazo": 18,
+   "tna": 15.9,
+   "tope": 26500000,
+   "coeficiente": 65.451,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Promo 24m 20,9%",
+   "plazo": 24,
+   "tna": 20.9,
+   "tope": 20000000,
+   "coeficiente": 54.804,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Promo 30m 24,9%",
+   "plazo": 30,
+   "tna": 24.9,
+   "tope": 25000000,
+   "coeficiente": 49.234,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Exclusivo 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 18000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spin",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 24000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Promo 18m 9,9%",
+   "plazo": 18,
+   "tna": 9.9,
+   "tope": 18000000,
+   "coeficiente": 61.657,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Promo 18m 15,9%",
+   "plazo": 18,
+   "tna": 15.9,
+   "tope": 26500000,
+   "coeficiente": 65.451,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Promo 24m 18,9%",
+   "plazo": 24,
+   "tna": 18.9,
+   "tope": 27000000,
+   "coeficiente": 53.497,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Promo 30m 23,9%",
+   "plazo": 30,
+   "tna": 23.9,
+   "tope": 32000000,
+   "coeficiente": 48.557,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Exclusivo LT LTZ 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 18000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": "lt",
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Exclusivo RS Premier 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 25000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": "prem",
+   "excluye": null
+  },
+  {
+   "grupo": "montana",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10wt",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10wt",
+   "nombre": "Promo 18m 19,9%",
+   "plazo": 18,
+   "tna": 19.9,
+   "tope": 40000000,
+   "coeficiente": 68.019,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10wt",
+   "nombre": "Promo 24m 19,9%",
+   "plazo": 24,
+   "tna": 19.9,
+   "tope": 27500000,
+   "coeficiente": 54.149,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10wt",
+   "nombre": "Promo 30m 25,9%",
+   "plazo": 30,
+   "tna": 25.9,
+   "tope": 30000000,
+   "coeficiente": 49.915,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10wt",
+   "nombre": "Exclusivo 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 25000000,
+   "coeficiente": 55.556,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": "cs"
+  },
+  {
+   "grupo": "s10wt",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": "cs"
+  },
+  {
+   "grupo": "s10ltz",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 35000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10ltz",
+   "nombre": "Promo 18m 19,9%",
+   "plazo": 18,
+   "tna": 19.9,
+   "tope": 40000000,
+   "coeficiente": 68.019,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10ltz",
+   "nombre": "Promo 24m 19,9%",
+   "plazo": 24,
+   "tna": 19.9,
+   "tope": 27500000,
+   "coeficiente": 54.149,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10ltz",
+   "nombre": "Promo 30m 25,9%",
+   "plazo": 30,
+   "tna": 25.9,
+   "tope": 50000000,
+   "coeficiente": 49.915,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10ltz",
+   "nombre": "Exclusivo 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 55.556,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "s10ltz",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 35000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tb",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 43000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tb",
+   "nombre": "Promo 18m 19,9%",
+   "plazo": 18,
+   "tna": 19.9,
+   "tope": 40000000,
+   "coeficiente": 68.019,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tb",
+   "nombre": "Promo 24m 19,9%",
+   "plazo": 24,
+   "tna": 19.9,
+   "tope": 27500000,
+   "coeficiente": 54.149,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tb",
+   "nombre": "Promo 30m 25,9%",
+   "plazo": 30,
+   "tna": 25.9,
+   "tope": 50000000,
+   "coeficiente": 49.915,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tb",
+   "nombre": "Exclusivo 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 55.556,
+   "quebranto": 17,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "tb",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 43000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "silv",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "silv",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spark",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spark",
+   "nombre": "Promo 18m 14,9%",
+   "plazo": 18,
+   "tna": 14.9,
+   "tope": 18000000,
+   "coeficiente": 64.814,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spark",
+   "nombre": "Promo 18m 19,9%",
+   "plazo": 18,
+   "tna": 19.9,
+   "tope": 30000000,
+   "coeficiente": 68.019,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spark",
+   "nombre": "Promo 24m 25,9%",
+   "plazo": 24,
+   "tna": 25.9,
+   "tope": 25000000,
+   "coeficiente": 58.116,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spark",
+   "nombre": "Promo 30m 29,9%",
+   "plazo": 30,
+   "tna": 29.9,
+   "tope": 30000000,
+   "coeficiente": 52.668,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "spark",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 15000000,
+   "coeficiente": 83.333,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "captiva",
+   "nombre": "Promo 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "captiva",
+   "nombre": "Promo 18m 0%",
+   "plazo": 18,
+   "tna": 0,
+   "tope": 20000000,
+   "coeficiente": 55.556,
+   "quebranto": 16,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "captiva",
+   "nombre": "Promo 24m 19,9%",
+   "plazo": 24,
+   "tna": 19.9,
+   "tope": 30000000,
+   "coeficiente": 54.149,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "captiva",
+   "nombre": "Promo 30m 24,9%",
+   "plazo": 30,
+   "tna": 24.9,
+   "tope": 36500000,
+   "coeficiente": 49.234,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "captiva",
+   "nombre": "Diferido 12m 0%",
+   "plazo": 12,
+   "tna": 0,
+   "tope": 30000000,
+   "coeficiente": 83.333,
+   "quebranto": 15,
+   "solo": null,
+   "excluye": null
+  }
+ ]
+}

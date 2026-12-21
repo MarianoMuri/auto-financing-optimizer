@@ -12,27 +12,27 @@
 - [x] Precio editable, efectivo y usado del cliente, saldo a financiar
 - [x] Detalle de cada combinación
 
-## Sprint 2 · Extensión de Chrome para BNA +Autos
+## Sprint 2 · Extensión de Chrome para BNA +Autos (terminado)
 
-- [ ] El vendedor inicia sesión a mano (usuario, contraseña y código por mail)
-- [ ] Nuevo préstamo, carga de CUIL y evaluación automática
-- [ ] Lectura del monto máximo y de las ofertas cuota fija y UVA
-- [ ] Lectura de la tasa de cada plazo disponible
-- [ ] Frenar antes de la carga de datos del vehículo (no generar solicitudes)
-- [ ] Enviar los datos al calculador
+- [x] El vendedor inicia sesión a mano (usuario, contraseña y código por mail)
+- [x] Nuevo préstamo, carga de CUIL y evaluación automática
+- [x] Lectura del monto máximo y de las ofertas cuota fija y UVA
+- [x] Lectura de la tasa de cada plazo disponible
+- [x] Frenar antes de la carga de datos del vehículo (no generar solicitudes)
+- [x] Enviar los datos al calculador
 
-## Sprint 3 · Extensión para Banco Provincia
+## Sprint 3 · Extensión para Banco Provincia (terminado)
 
-- [ ] Nueva solicitud, carga de CUIL y búsqueda automática
-- [ ] Lectura de las líneas Autos y Autos UVA
-- [ ] Lectura del tope, la cuota máxima, la tasa y los plazos
-- [ ] Enviar los datos al calculador
+- [x] Nueva solicitud, carga de CUIL y búsqueda automática
+- [x] Lectura de las líneas Autos y Autos UVA
+- [x] Lectura del tope, la cuota máxima, la tasa y los plazos
+- [x] Enviar los datos al calculador
 
 ## Sprint 4 · Mantenimiento de datos sin tocar código
 
-- [ ] Pantalla para actualizar planes GPAT cada mes
+- [x] Pantalla para actualizar planes GPAT cada mes
 - [ ] Importar lista de precios y aranceles desde Excel
-- [ ] Marcar planes vigentes y vencidos
+- [x] Marcar planes vigentes y vencidos
 
 ## Sprint 5 · Cotización para el cliente
 
