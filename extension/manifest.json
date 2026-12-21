@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Auto Financing Optimizer, buscador de ofertas",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Busca por CUIL las ofertas de BNA +Autos y Banco Provincia y las carga en el calculador de financiación.",
   "permissions": ["scripting", "tabs"],
   "host_permissions": [

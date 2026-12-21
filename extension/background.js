@@ -13,7 +13,8 @@ async function buscar(cuil, desde) {
   const aviso = (texto) => desde && chrome.tabs.sendMessage(desde, { type: "progreso", texto }).catch(() => {});
   if (!/^\d{11}$/.test(cuil)) return { error: "El CUIL tiene que tener 11 números" };
   aviso("Buscando en Banco Nación...");
-  const bna = await enPestana(BNA + "Prestamo/Identificacion", BNA, bnaBuscar, [cuil]).catch((e) => ({ error: String(e) }));
+  let bna = await enPestana(BNA + "Prestamo/Identificacion", BNA, bnaBuscar, [cuil]).catch((e) => ({ error: String(e) }));
+  if (!bna || bna.error) bna = await enPestana(BNA + "Prestamo/Identificacion", BNA, bnaBuscar, [cuil]).catch((e) => ({ error: String(e) }));
   aviso("Buscando en Banco Provincia, cuotas fijas...");
   const fija = await enPestana(PCIA + "solicitud", PCIA, pciaLinea, [cuil, "PRESTAMO A DISTANCIA - AUTOS"]).catch((e) => ({ error: String(e) }));
   aviso("Buscando en Banco Provincia, UVA...");
@@ -32,11 +33,15 @@ async function enPestana(url, prefijo, func, args) {
 }
 
 function esperarCarga(id) {
+  // Espera a que la pestaña empiece a cargar la página nueva y que termine.
   return new Promise((ok) => {
+    let vioCarga = false;
+    const t0 = Date.now();
     const ver = async () => {
       const t = await chrome.tabs.get(id);
-      if (t.status === "complete") setTimeout(ok, 1500);
-      else setTimeout(ver, 300);
+      if (t.status === "loading") vioCarga = true;
+      if (t.status === "complete" && (vioCarga || Date.now() - t0 > 4000)) setTimeout(ok, 1500);
+      else setTimeout(ver, 200);
     };
     ver();
   });
