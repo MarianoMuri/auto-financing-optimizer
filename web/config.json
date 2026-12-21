@@ -48,7 +48,7 @@
     "onixall",
     "onix"
    ],
-   "etiqueta": "gastos tomados de Onix"
+   "etiqueta": ""
   },
   {
    "nombre": "Onix 1.0T AT Premier",
@@ -254,11 +254,11 @@
    "precio": 59900000,
    "aranceles": 1550000,
    "formularios": 330000,
-   "flete": 1700000,
+   "flete": 1800000,
    "grupos": [
     "s10wt"
    ],
-   "etiqueta": "gastos tomados de WT"
+   "etiqueta": ""
   },
   {
    "nombre": "S10 CD 2.8 TD 4X4 LTZ AT",
@@ -291,7 +291,7 @@
    "grupos": [
     "s10ltz"
    ],
-   "etiqueta": "gastos tomados de HC"
+   "etiqueta": ""
   },
   {
    "nombre": "Spark EUV Activ",

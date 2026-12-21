@@ -62,6 +62,11 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .cost .sub{border:0;padding-top:12px;font-weight:600;font-size:14px}
 .edt{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.edt summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mut);font-size:14px}
 .acc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.acc button:not(.lnk){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}td.ck{width:34px}td.ck input{width:20px;height:20px}
+.qbar{position:sticky;bottom:0;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:12px 14px;margin-top:12px}.qt{margin:0}.qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 10px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:var(--ink);color:var(--bg);text-decoration:none}
+#print{display:none}
+@media print{body>*{display:none!important}#print{display:block!important;color:#000;background:#fff;font:12pt/1.45 Inter,Arial,sans-serif;padding:0}#print h1{font-size:20pt;margin:0 0 4px}#print table{width:100%;border-collapse:collapse;margin:8px 0}#print td,#print th{border-bottom:1px solid #bbb;padding:5px 4px;text-align:left}#print .n{text-align:right}#print .op{border:1px solid #888;border-radius:6px;padding:8px 10px;margin:10px 0;break-inside:avoid}#print .pie{font-size:9pt;color:#444;margin-top:14px}}
 .cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
 .cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .cap li b{font-weight:600}.cap .lim{color:var(--acc);font-size:12px}
@@ -121,7 +126,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 
 <section>
 <h2>GPAT <span><span class="sw"><input type="checkbox" id="gOn" checked> usar</span></span></h2>
-<p class="hint">Planes de la planilla TASAS_SEPT. Destildá los que no estén vigentes.</p>
+<p class="hint">Planes GPAT vigentes. Destildá los que no quieras usar.</p>
 <div class="plans" id="gplans"></div>
 </section>
 
@@ -197,15 +202,27 @@ tr.det td{background:var(--panel);padding:12px}
 <button data-s="costo" aria-pressed="false">Mejor financiación</button>
 </div>
 <div class="scroll"><table id="list">
-<thead><tr><th>#</th><th>Combinación</th><th class="n">Cuota mensual</th><th class="n">Entrega efectivo</th><th class="n">Costo financiero</th></tr></thead>
+<thead><tr><th><span class="vh">Elegir</span></th><th>#</th><th>Combinación</th><th class="n">Cuota mensual</th><th class="n">Entrega efectivo</th><th class="n">Costo financiero</th></tr></thead>
 <tbody id="rows"></tbody>
 </table></div>
 <button id="more" hidden>Ver más</button>
+<div class="qbar" id="qbar" hidden>
+<p class="qt"><b id="qn">0</b> opciones elegidas para cotizar <button type="button" class="lnk" id="qclr">Quitar</button></p>
+<div class="qg">
+<div><label for="qCli">Cliente</label><input id="qCli" placeholder="Nombre y apellido"></div>
+<div><label for="qTel">WhatsApp del cliente</label><input id="qTel" inputmode="tel" placeholder="291 4123456"></div>
+<div><label for="qMail">Email del cliente</label><input id="qMail" type="email" placeholder="cliente@mail.com"></div>
+<div><label for="qVen">Vendedor</label><input id="qVen" placeholder="Tu nombre"></div>
+</div>
+<div class="acc"><button type="button" id="qPdf">PDF</button><a class="btn" id="qWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="qMl">Email</a><button type="button" class="lnk" id="qCopy">Copiar texto</button></div>
+<p class="hint" id="qMsg">Elegí hasta 3 opciones tildando la casilla de la izquierda.</p>
+</div>
 <p class="hint">Si cargás el efectivo, el usado o la cuota máxima del cliente, primero aparecen las combinaciones que le sirven y al final, marcadas en rojo, las que no le alcanzan o pasan su cuota máxima. Mejor financiación = lo que el cliente paga de más por cada $100 que recibe. En UVA las cuotas se ajustan por inflación, así que el costo real será mayor al que se muestra. Montos aproximados, la aprobación final es de cada banco.</p>
 </section>
 </div>
 </main>
 
+<div id="print"></div>
 <script>
 {
 let GP02=90000,CONF=51000;const DEF={pat:3,sel:1.2,iva:21,usa:120000};
@@ -213,7 +230,7 @@ let GP02=90000,CONF=51000;const DEF={pat:3,sel:1.2,iva:21,usa:120000};
 let U=[
 ["Onix 1RS 1.0T AT",33950000,620000,220000,980000,["onixall","onix"],""],
 ["Onix 1.0T LT MT",29300000,620000,220000,980000,["onixall","onix"],""],
-["Onix 1.0T Activ AT",31900000,620000,220000,980000,["onixall","onix"],"gastos tomados de Onix"],
+["Onix 1.0T Activ AT",31900000,620000,220000,980000,["onixall","onix"],""],
 ["Onix 1.0T AT Premier",34200000,620000,220000,980000,["onixall","onix"],""],
 ["Onix Plus 1.0T LT MT",29300000,620000,220000,982000,["onixall"],""],
 ["Onix Plus LTZ 1.0 AT",31500000,620000,220000,982000,["onixall"],""],
@@ -232,10 +249,10 @@ let U=[
 ["S10 CS 2.8 TD 4X4 WT MT",43800000,1550000,330000,1700000,["s10wt"],"cs"],
 ["S10 CD 2.8 TD 4X4 WT MT",48900000,1550000,330000,1700000,["s10wt"],""],
 ["S10 CD 2.8 TD 4X4 WT AT",52900000,1550000,330000,1700000,["s10wt"],""],
-["S10 CD 2.8 TD 4X4 Z71 AT",59900000,1550000,330000,1700000,["s10wt"],"gastos tomados de WT"],
+["S10 CD 2.8 TD 4X4 Z71 AT",59900000,1550000,330000,1800000,["s10wt"],""],
 ["S10 CD 2.8 TD 4X4 LTZ AT",61900000,1550000,330000,1700000,["s10ltz"],""],
 ["S10 CD 2.8 TD 4X4 HC AT",66900000,1550000,330000,1800000,["s10ltz"],""],
-["S10 CD 2.8 TD 4X4 Trailboss AT",63950000,1550000,330000,1800000,["s10ltz"],"gastos tomados de HC"],
+["S10 CD 2.8 TD 4X4 Trailboss AT",63950000,1550000,330000,1800000,["s10ltz"],""],
 ["Spark EUV Activ",34900000,690000,220000,950000,["spark"],""],
 ["Sonic 1.0T RS AT",36700000,1100000,220000,1500000,["sonic"],""],
 ["Sonic 1.0T Premier AT",35800000,1100000,220000,1500000,["sonic"],""],
@@ -272,6 +289,7 @@ try{localStorage.removeItem(LS)}catch(e){}
 const leerG=()=>({});
 const grabarG=d=>{try{localStorage.setItem(LS,JSON.stringify(d));return true}catch(e){return false}};
 let GEN0={...GEN};
+let sel=[];
 let sort="cuota",shown=20,res=[],off=new Set();
 
 const fillUnits=()=>{$("unit").innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u[0])}</option>`).join("")};
@@ -307,7 +325,7 @@ function calc(){
  {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).filter(o=>o.tipo==="UVA"?$("bUva").checked:$("bFija").checked).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2,c]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
  {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2,c]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
- res=[];
+ res=[];sel=[];
  for(const g of G)for(const b of B)for(const p of Pv){
   const srcs=[g,b,p].filter(Boolean);
   const T=base;
@@ -348,15 +366,15 @@ function draw(){
  const ok=res.filter(r=>!r.falta&&!r.pasa),best2=k=>ok.reduce((a,b)=>!a||k(b)<k(a)?b:a,null),bc=best2(r=>r.cuota),be=best2(r=>r.entrega),bf=ok.reduce((a,b)=>!a||b.costo<a.costo?b:a,null);
  $("top").innerHTML=[["Cuota más baja",bc&&f(bc.cuota)],["Menor entrega",be&&f(be.entrega)],["Menor costo financiero",bf&&bf.costo.toFixed(1).replace(".",",")+"%"]].map(([a,b])=>`<div><span>${a}</span><b>${b||"-"}</b></div>`).join("");
  const vis=res.slice(0,shown);
- $("rows").innerHTML=vis.map((r,i)=>`<tr class="r${r.falta||r.pasa?" no":""}" data-i="${i}"><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span>${x.s.src==="GPAT"?`<div class="hint">le queda en mano ${f(x.net)}, gastos ${f(x.cap-x.net)}</div>`:""}</div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div>${r.pasa?`<div class="hint" style="color:var(--acc)">pasa el máximo por ${f(r.pasa)}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No hay combinaciones con estos datos.</td></tr>`;
- $("more").hidden=res.length<=shown;
+ $("rows").innerHTML=vis.map((r,i)=>`<tr class="r${r.falta||r.pasa?" no":""}" data-i="${i}"><td class="ck"><input type="checkbox" class="pick" data-i="${i}" ${sel.includes(r)?"checked":""} aria-label="Elegir opción ${i+1}"></td><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span>${x.s.src==="GPAT"?`<div class="hint">le queda en mano ${f(x.net)}, gastos ${f(x.cap-x.net)}</div>`:""}</div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div>${r.pasa?`<div class="hint" style="color:var(--acc)">pasa el máximo por ${f(r.pasa)}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No hay combinaciones con estos datos.</td></tr>`;
+ $("more").hidden=res.length<=shown;qDraw();
 }
 
 $("rows").addEventListener("click",e=>{
- const tr=e.target.closest("tr.r");if(!tr)return;
+ if(e.target.classList.contains("pick"))return;const tr=e.target.closest("tr.r");if(!tr)return;
  const nx=tr.nextElementSibling;
  if(nx&&nx.classList.contains("det")){nx.remove();return}
- tr.insertAdjacentHTML("afterend",`<tr class="det"><td colspan="5">${detail(res[+tr.dataset.i])}</td></tr>`);
+ tr.insertAdjacentHTML("afterend",`<tr class="det"><td colspan="6">${detail(res[+tr.dataset.i])}</td></tr>`);
 });
 document.querySelector(".sorts").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
@@ -373,6 +391,35 @@ autoUsa();
 document.querySelectorAll(".fabT").forEach(b=>b.addEventListener("click",()=>{Object.assign(GEN,GEN0);$("bOpts").value=GEN0.bOpts;$("pOpts").value=GEN0.pOpts;shown=20;calc()}));
 $("gReset").addEventListener("click",()=>{setPrice();usaOv=false;autoUsa();calc()});
 for(const i of["gUsa","gUsaRef","price","gAr","gFl","gGp","gConf"])$(i).addEventListener("blur",()=>{const v=$(i).value.trim();if(v)$(i).value=fmt(num(v))});
+const MAXSEL=3;
+function qDraw(){$("qbar").hidden=!sel.length;$("qn").textContent=sel.length;if(!sel.length)return;const t=qTexto();
+ const tel=$("qTel").value.replace(/\D/g,"");const waNum=tel?(tel.startsWith("54")?tel:"549"+tel.replace(/^0/,"").replace(/^(\d{2,4})15/,"$1")):"";
+ $("qWa").href="https://wa.me/"+waNum+"?text="+encodeURIComponent(t);
+ $("qMl").href="mailto:"+encodeURIComponent($("qMail").value.trim())+"?subject="+encodeURIComponent("Cotización "+U[$("unit").value][0])+"&body="+encodeURIComponent(t);}
+function qDatos(){const u=U[$("unit").value],price=num($("price").value)||u[1],G=gastos(),usa=num($("usado").value),efe=num($("cash").value),gus=num($("gUsa").value);
+ return {u,price,G,usa,efe,gus,pat:price*G.pat,total:price+G.ar+G.fl+G.gp+gus+price*G.pat}}
+const nomB=s=>s==="Nación"?"Banco Nación":s==="Provincia"?"Banco Provincia":s;
+function qTexto(){const d=qDatos(),hoy=new Date().toLocaleDateString("es-AR"),L=[];
+ L.push(`Cotización ${d.u[0]}`);L.push(`Fecha ${hoy}`+($("qCli").value.trim()?` · Cliente ${$("qCli").value.trim()}`:""));L.push("");
+ L.push(`Precio ${f(d.price)}`);L.push(`Patente e impuesto provincial ${f(d.pat)}`);L.push(`Aranceles ${f(d.G.ar)}`);L.push(`Flete y formularios ${f(d.G.fl)}`);L.push(`Grabado de autopartes ${f(d.G.gp)}`);if(d.gus)L.push(`Gastos del usado ${f(d.gus)}`);
+ L.push(`Total ${f(d.total)}`);if(d.usa)L.push(`Toma de usado ${f(d.usa)}`);L.push("");
+ sel.forEach((r,k)=>{L.push(`Opción ${k+1}`);r.parts.forEach(x=>L.push(`${nomB(x.s.src)} ${f(x.cap)} en ${x.s.n} cuotas de ${f(x.cuota)}${x.s.uva?" (UVA, se ajusta por inflación)":""}`));
+  L.push(`Cuota mensual total ${f(r.cuota)}`);L.push(`Entrega en efectivo ${f(r.entrega)}`);L.push("")});
+ L.push("Valores aproximados, sujetos a aprobación crediticia de cada entidad y a cambios de precios y tasas.");
+ if($("qVen").value.trim())L.push(`${$("qVen").value.trim()}`);return L.join("\n")}
+function qPrint(){const d=qDatos(),hoy=new Date().toLocaleDateString("es-AR"),cli=$("qCli").value.trim(),ven=$("qVen").value.trim();
+ const filas=[["Precio",d.price],["Patente e impuesto provincial",d.pat],["Aranceles",d.G.ar],["Flete y formularios",d.G.fl],["Grabado de autopartes",d.G.gp]].concat(d.gus?[["Gastos del usado",d.gus]]:[]);
+ $("print").innerHTML=`<h1>Cotización ${esc(d.u[0])}</h1><p>Fecha ${esc(hoy)}${cli?` · Cliente ${esc(cli)}`:""}${ven?` · Vendedor ${esc(ven)}`:""}</p>
+ <table>${filas.map(([a,b])=>`<tr><td>${a}</td><td class="n">${f(b)}</td></tr>`).join("")}<tr><th>Total</th><th class="n">${f(d.total)}</th></tr>${d.usa?`<tr><td>Toma de usado</td><td class="n">− ${f(d.usa)}</td></tr>`:""}</table>
+ ${sel.map((r,k)=>`<div class="op"><b>Opción ${k+1}</b><table>${r.parts.map(x=>`<tr><td>${esc(nomB(x.s.src))}${x.s.uva?" UVA":""}</td><td class="n">${f(x.cap)}</td><td class="n">${x.s.n} cuotas de ${f(x.cuota)}</td></tr>`).join("")}<tr><th>Cuota mensual total</th><th></th><th class="n">${f(r.cuota)}</th></tr><tr><td>Entrega en efectivo</td><td></td><td class="n">${f(r.entrega)}</td></tr></table></div>`).join("")}
+ <p class="pie">Valores aproximados, sujetos a aprobación crediticia de cada entidad y a cambios de precios y tasas. Las opciones UVA se ajustan por inflación.</p>`;
+ try{window.print()}catch(e){$("qMsg").textContent="Este visor no permite imprimir. Abrí el calculador desde el link de github.io para generar el PDF."}}
+$("rows").addEventListener("change",e=>{if(!e.target.classList.contains("pick"))return;const r=res[+e.target.dataset.i];
+ if(e.target.checked){if(sel.length>=MAXSEL){e.target.checked=false;$("qMsg").textContent="Podés elegir hasta 3 opciones.";return}sel.push(r)}else sel=sel.filter(x=>x!==r);qDraw()});
+$("qclr").addEventListener("click",()=>{sel=[];document.querySelectorAll(".pick").forEach(c=>c.checked=false);qDraw()});
+["qCli","qTel","qMail","qVen"].forEach(i=>$(i).addEventListener("input",qDraw));
+$("qPdf").addEventListener("click",qPrint);
+$("qCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(qTexto());$("qMsg").textContent="Texto copiado."}catch(e){$("qMsg").textContent="No se pudo copiar."}});
 $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{const u=U[$("unit").value],pu=(leerG().unidad||{})[u[0]]||{};$("price").value=pu.price!=null?pu.price:u[1].toLocaleString("es-AR");setGastos();if(typeof autoUsa==="function"){usaOv=false;autoUsa()}};

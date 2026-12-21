@@ -36,11 +36,11 @@
 
 ## Sprint 5 · Cotización para el cliente
 
-- [ ] Exportar la combinación elegida en PDF
-- [ ] Compartir por WhatsApp
+- [x] Exportar la combinación elegida en PDF
+- [x] Compartir por WhatsApp y email
 - [ ] Integración con el CRM de la concesionaria
 
 ## Pendientes de datos
 
-- [ ] Confirmar planes GPAT de diciembre (la planilla es de septiembre)
-- [ ] Aranceles de Onix Activ, S10 Z71, S10 CS y S10 Trailboss (hoy se usan los de la versión más parecida)
+- [x] Confirmar planes GPAT de diciembre
+- [x] Aranceles de Onix Activ, S10 Z71, S10 CS y S10 Trailboss
