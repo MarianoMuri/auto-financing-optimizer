@@ -44,6 +44,9 @@ label[for=bMax],label[for=pMax]{margin-top:4px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .modes button[aria-pressed=true],.sorts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .warn{background:var(--panel);border-left:4px solid var(--acc);padding:8px 12px;border-radius:4px;font-size:14px;margin:0 0 12px}
+.cap{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.cap li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.cap li b{font-weight:600}.cap .lim{color:var(--acc);font-size:12px}
 .plans{max-height:260px;overflow:auto;margin-top:10px;font-size:14px}
 .plans label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:0;padding:6px 0;border-bottom:1px solid var(--line)}
 .plans input{width:18px;height:18px;margin-top:2px;flex:none}
@@ -83,11 +86,14 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 
 <section>
 <h2>Banco Nación <span class="sw"><input type="checkbox" id="bOn" checked> usar</span></h2>
-<label for="bMax">Monto máximo que le da al cliente</label>
-<input id="bMax" inputmode="numeric">
+<div class="row2">
+<div><label for="bMax">Monto máximo</label><input id="bMax" inputmode="numeric"></div>
+<div><label for="bCuo">Cuota máx</label><input id="bCuo" inputmode="numeric"></div>
+</div>
 <label for="bOpts">Opciones, una por línea: tipo plazo tasa</label>
 <textarea id="bOpts"></textarea>
 <p class="hint">Mínimo $1.000.000. La cuota incluye IVA sobre intereses.</p>
+<ul class="cap" id="bCap"></ul>
 </section>
 
 <section>
@@ -99,6 +105,7 @@ textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:15px
 <label for="pOpts">Opciones, una por línea: tipo plazo tasa</label>
 <textarea id="pOpts"></textarea>
 <p class="hint">Para UVA escribí por ejemplo, uva 48 9. Vacío en máximo o cuota máx significa sin límite.</p>
+<ul class="cap" id="pCap"></ul>
 </section>
 </aside>
 
@@ -126,6 +133,7 @@ tr.det td{background:var(--panel);padding:12px}
 .bd h3{font-size:15px;margin-bottom:6px}
 #more{margin-top:12px;width:100%}
 .empty{padding:24px 0;color:var(--mut)}
+.cuo div{font-size:13px;color:var(--mut)}.cuo span{color:var(--ink)}.cuo .sum{border-top:1px solid var(--line);margin-top:3px;padding-top:3px;font-size:14px;color:var(--ink)}
 </style>
 <div>
 <section class="res">
@@ -204,10 +212,10 @@ const $=i=>document.getElementById(i);
 const f=n=>"$"+Math.round(n).toLocaleString("es-AR");
 const num=s=>{s=String(s||"").replace(/[^\d,]/g,"").replace(",",".");return s?+s:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const GEN={bMax:"50.000.000",bOpts:"fija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55"};
+const GEN={bMax:"50.000.000",bCuo:"",bOpts:"fija 42 46\nfija 48 46\nfija 54 46\nfija 60 46\nfija 66 46\nfija 72 46",pMax:"",pCuo:"",pOpts:"fija 12 55\nfija 18 55\nfija 24 55\nfija 36 55\nfija 48 55\nfija 60 55\nfija 72 55"};
 const HINT={gen:"Calcula con las tasas generales de cada banco y sin límite por cliente, sujeto a aprobación. BNA 46% de 42 a 72 meses, Provincia 55% de 12 a 72 meses.",cuil:"Cargá abajo el máximo, la cuota máx y las tasas que le dio cada banco a ese CUIL."};
 let mode="gen";
-function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
+function setMode(m,fill){mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("mhint").textContent=HINT[m];$("warn").hidden=m!=="gen";if(fill)Object.entries(m==="gen"?GEN:{bMax:"",bCuo:"",bOpts:"",pMax:"",pCuo:"",pOpts:""}).forEach(([k,v])=>$(k).value=v)}
 let sort="cuota",shown=20,res=[],off=new Set();
 
 $("unit").innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u[0])} · ${f(u[1])}</option>`).join("");
@@ -224,6 +232,7 @@ function opts(txt,max){
 }
 const fr=(i,n)=>i===0?1/n:i/(1-Math.pow(1+i,-n));
 
+function cap(id,L){$(id).innerHTML=L.length&&L.some(x=>isFinite(x[1]))?`<li><span class="hint">Plazo y tasa</span><span class="hint">Le da hasta, con cuota</span></li>`+L.map(([o,m,q,lim])=>`<li><span>${o.tipo} ${o.n}m ${o.tna}%</span><span><b>${isFinite(m)?f(m):"sin tope"}</b>${isFinite(q)?` · ${f(q)}`:""}${lim?' <span class="lim">limitado por cuota</span>':""}</span></li>`).join(""):""}
 function calc(){
  const u=U[$("unit").value],price=num($("price").value)||u[1],efe=num($("cash").value),usa=num($("usado").value),cash=efe+usa;
  const base=price+u[2]+u[3]+u[4]+GP02+price*PAT;
@@ -231,8 +240,8 @@ function calc(){
 
  const G=[null],B=[null],Pv=[null];
  if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*1.21-0.012*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
- if($("bOn").checked){const mx=num($("bMax").value)||Infinity;opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i;B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:mx,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})})}
- if($("pOn").checked){const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value);opts($("pOpts").value).forEach(o=>{const c=fr(o.tna/1200,o.n);Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:cm?Math.min(mx,cm/c):mx,k:1,cpp:c,tot:o.n*c})})}
+ {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
+ {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).forEach(o=>{const c=fr(o.tna/1200,o.n),m=cm?Math.min(mx,cm/c):mx;L.push([o,m,m*c,cm&&cm/c<mx]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
  res=[];
  for(const g of G)for(const b of B)for(const p of Pv){
@@ -274,7 +283,7 @@ function draw(){
  const ok=res.filter(r=>!r.falta),best2=k=>ok.reduce((a,b)=>!a||k(b)<k(a)?b:a,null),bc=best2(r=>r.cuota),be=best2(r=>r.entrega),bf=ok.reduce((a,b)=>!a||b.costo<a.costo?b:a,null);
  $("top").innerHTML=[["Cuota más baja",bc&&f(bc.cuota)],["Menor entrega",be&&f(be.entrega)],["Menor costo financiero",bf&&bf.costo.toFixed(1).replace(".",",")+"%"]].map(([a,b])=>`<div><span>${a}</span><b>${b||"-"}</b></div>`).join("");
  const vis=res.slice(0,shown);
- $("rows").innerHTML=vis.map((r,i)=>`<tr class="r" data-i="${i}"><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span></div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n">${f(r.cuota)}${r.parts.length>1?`<div class="hint">${r.parts.map(x=>esc(x.s.src)+" "+f(x.cuota)).join("<br>")}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No hay combinaciones con estos datos.</td></tr>`;
+ $("rows").innerHTML=vis.map((r,i)=>`<tr class="r" data-i="${i}"><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span></div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div></td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">No hay combinaciones con estos datos.</td></tr>`;
  $("more").hidden=res.length<=shown;
 }
 
@@ -295,10 +304,10 @@ $("more").addEventListener("click",()=>{shown+=20;draw()});
 $("gplans").addEventListener("change",e=>{const i=+e.target.dataset.p;e.target.checked?off.delete(i):off.add(i);calc()});
 const setPrice=()=>{$("price").value=U[$("unit").value][1].toLocaleString("es-AR")};
 $("unit").addEventListener("change",()=>{setPrice();drawPlans();shown=20;calc()});
-["price","usado","cash","gOn","bOn","bMax","bOpts","pOn","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
-["bMax","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
+["price","usado","cash","gOn","bOn","bMax","bCuo","bOpts","pOn","pMax","pCuo"].forEach(i=>$(i).addEventListener("input",()=>{shown=20;calc()}));
+["bMax","bCuo","bOpts","pMax","pCuo","pOpts"].forEach(i=>$(i).addEventListener("input",e=>{if(e.isTrusted&&mode==="gen")setMode("cuil",false)}));
 $("pOpts").addEventListener("input",()=>{shown=20;calc()});
-addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
+addEventListener("claude:export",e=>e.detail.setRows("#list",res.map((r,i)=>({"#":i+1,"Combinación":r.parts.map(x=>`${x.s.src} ${f(x.cap)} ${x.s.name}`).join(" + ")||"Todo en efectivo","Cuota mensual":r.parts.map(x=>`${x.s.src} ${f(x.cuota)}`).join(" + ")+" = "+f(r.cuota),"Entrega efectivo":f(r.entrega),"Costo financiero":r.costo.toFixed(1)+"%"}))));
 setPrice();setMode("gen",!$("bOpts").value);drawPlans();calc();
 }
 </script>
