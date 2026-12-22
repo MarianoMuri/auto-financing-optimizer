@@ -179,6 +179,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr.r{cursor:pointer}tr.r:hover td{background:var(--panel)}
 tr.no td{background:light-dark(#fdeceb,#2b1a19)}
+.ley{font-size:12px;color:#b45309;margin-top:2px}
 tr.det td{background:var(--panel);padding:12px}
 .cmb div{white-space:nowrap}
 .tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;background:var(--panel);margin-left:4px}
@@ -246,7 +247,7 @@ let U=[
 ["Spin 1.8 N LT MT",33400000,980000,200000,1100000,["spin"],""],
 ["Spin 1.8 N Premier AT 7A",37900000,980000,200000,1100000,["spin"],""],
 ["S10 CD 2.8 TD 4X2 WT",44400000,1550000,330000,1700000,["s10wt"],""],
-["S10 CS 2.8 TD 4X4 WT MT",43800000,1550000,330000,1700000,["s10wt"],"cs"],
+["S10 CS 2.8 TD 4X4 WT MT",43800000,1550000,330000,1700000,[],"cs"],
 ["S10 CD 2.8 TD 4X4 WT MT",48900000,1550000,330000,1700000,["s10wt"],""],
 ["S10 CD 2.8 TD 4X4 WT AT",52900000,1550000,330000,1700000,["s10wt"],""],
 ["S10 CD 2.8 TD 4X4 Z71 AT",59900000,1550000,330000,1800000,["s10wt"],""],
@@ -366,7 +367,7 @@ function draw(){
  const ok=res.filter(r=>!r.falta&&!r.pasa),best2=k=>ok.reduce((a,b)=>!a||k(b)<k(a)?b:a,null),bc=best2(r=>r.cuota),be=best2(r=>r.entrega),bf=ok.reduce((a,b)=>!a||b.costo<a.costo?b:a,null);
  $("top").innerHTML=[["Cuota más baja",bc&&f(bc.cuota)],["Menor entrega",be&&f(be.entrega)],["Menor costo financiero",bf&&bf.costo.toFixed(1).replace(".",",")+"%"]].map(([a,b])=>`<div><span>${a}</span><b>${b||"-"}</b></div>`).join("");
  const vis=res.slice(0,shown);
- $("rows").innerHTML=vis.map((r,i)=>`<tr class="r${r.falta||r.pasa?" no":""}" data-i="${i}"><td class="ck"><input type="checkbox" class="pick" data-i="${i}" ${sel.includes(r)?"checked":""} aria-label="Elegir opción ${i+1}"></td><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span>${x.s.src==="GPAT"?`<div class="hint">le queda en mano ${f(x.net)}, gastos ${f(x.cap-x.net)}</div>`:""}</div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div>${r.pasa?`<div class="hint" style="color:var(--acc)">pasa el máximo por ${f(r.pasa)}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No hay combinaciones con estos datos.</td></tr>`;
+ $("rows").innerHTML=vis.map((r,i)=>`<tr class="r${r.falta||r.pasa?" no":""}" data-i="${i}"><td class="ck"><input type="checkbox" class="pick" data-i="${i}" ${sel.includes(r)?"checked":""} aria-label="Elegir opción ${i+1}"></td><td>${i+1}</td><td class="cmb">${r.parts.map(x=>`<div>${esc(x.s.src)} ${f(x.cap)} <span class="tag${x.s.uva?" uva":""}">${esc(x.s.name)}</span>${x.s.src==="GPAT"?`<div class="hint">le queda en mano ${f(x.net)}, gastos ${f(x.cap-x.net)}</div>${esDif(x)?`<div class="hint ley">${LEYDIF}</div>`:""}`:""}</div>`).join("")||"<div>Todo en efectivo</div>"}</td><td class="n cuo">${r.parts.map(x=>`<div>Cuota ${esc(x.s.src==="Nación"?"BNA":x.s.src==="Provincia"?"Pcia":x.s.src)} <span>${f(x.cuota)}</span></div>`).join("")}<div class="sum">Total <b>${f(r.cuota)}</b></div>${r.pasa?`<div class="hint" style="color:var(--acc)">pasa el máximo por ${f(r.pasa)}</div>`:""}</td><td class="n">${f(r.entrega)}${r.falta?`<div class="hint" style="color:var(--acc)">le faltan ${f(r.falta)}</div>`:""}</td><td class="n">${r.parts.length?r.costo.toFixed(1).replace(".",",")+"%":"-"}${r.uva?'<div class="hint">+ ajuste UVA</div>':""}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No hay combinaciones con estos datos.</td></tr>`;
  $("more").hidden=res.length<=shown;qDraw();
 }
 
@@ -398,12 +399,13 @@ function qDraw(){$("qbar").hidden=!sel.length;$("qn").textContent=sel.length;if(
  $("qMl").href="mailto:"+encodeURIComponent($("qMail").value.trim())+"?subject="+encodeURIComponent("Cotización "+U[$("unit").value][0])+"&body="+encodeURIComponent(t);}
 function qDatos(){const u=U[$("unit").value],price=num($("price").value)||u[1],G=gastos(),usa=num($("usado").value),efe=num($("cash").value),gus=num($("gUsa").value);
  return {u,price,G,usa,efe,gus,pat:price*G.pat,total:price+G.ar+G.fl+G.gp+gus+price*G.pat}}
+const LEYDIF="La cuota Nº1 vence a los 60 días e incluirá 2 meses de cobertura de seguro.",esDif=x=>x.s.src==="GPAT"&&/diferido/i.test(x.s.name);
 const nomB=s=>s==="Nación"?"Banco Nación":s==="Provincia"?"Banco Provincia":s;
 function qTexto(){const d=qDatos(),hoy=new Date().toLocaleDateString("es-AR"),L=[];
  L.push(`Cotización ${d.u[0]}`);L.push(`Fecha ${hoy}`+($("qCli").value.trim()?` · Cliente ${$("qCli").value.trim()}`:""));L.push("");
  L.push(`Precio ${f(d.price)}`);L.push(`Patente e impuesto provincial ${f(d.pat)}`);L.push(`Aranceles ${f(d.G.ar)}`);L.push(`Flete y formularios ${f(d.G.fl)}`);L.push(`Grabado de autopartes ${f(d.G.gp)}`);if(d.gus)L.push(`Gastos del usado ${f(d.gus)}`);
  L.push(`Total ${f(d.total)}`);if(d.usa)L.push(`Toma de usado ${f(d.usa)}`);L.push("");
- sel.forEach((r,k)=>{L.push(`Opción ${k+1}`);r.parts.forEach(x=>L.push(`${nomB(x.s.src)} ${f(x.cap)} en ${x.s.n} cuotas de ${f(x.cuota)}${x.s.uva?" (UVA, se ajusta por inflación)":""}`));
+ sel.forEach((r,k)=>{L.push(`Opción ${k+1}`);r.parts.forEach(x=>L.push(`${nomB(x.s.src)} ${f(x.cap)} en ${x.s.n} cuotas de ${f(x.cuota)}${x.s.uva?" (UVA, se ajusta por inflación)":""}`));if(r.parts.some(esDif))L.push(LEYDIF);
   L.push(`Cuota mensual total ${f(r.cuota)}`);L.push(`Entrega en efectivo ${f(r.entrega)}`);L.push("")});
  L.push("Valores aproximados, sujetos a aprobación crediticia de cada entidad y a cambios de precios y tasas.");
  if($("qVen").value.trim())L.push(`${$("qVen").value.trim()}`);return L.join("\n")}
@@ -411,7 +413,7 @@ function qPrint(){const d=qDatos(),hoy=new Date().toLocaleDateString("es-AR"),cl
  const filas=[["Precio",d.price],["Patente e impuesto provincial",d.pat],["Aranceles",d.G.ar],["Flete y formularios",d.G.fl],["Grabado de autopartes",d.G.gp]].concat(d.gus?[["Gastos del usado",d.gus]]:[]);
  $("print").innerHTML=`<h1>Cotización ${esc(d.u[0])}</h1><p>Fecha ${esc(hoy)}${cli?` · Cliente ${esc(cli)}`:""}${ven?` · Vendedor ${esc(ven)}`:""}</p>
  <table>${filas.map(([a,b])=>`<tr><td>${a}</td><td class="n">${f(b)}</td></tr>`).join("")}<tr><th>Total</th><th class="n">${f(d.total)}</th></tr>${d.usa?`<tr><td>Toma de usado</td><td class="n">− ${f(d.usa)}</td></tr>`:""}</table>
- ${sel.map((r,k)=>`<div class="op"><b>Opción ${k+1}</b><table>${r.parts.map(x=>`<tr><td>${esc(nomB(x.s.src))}${x.s.uva?" UVA":""}</td><td class="n">${f(x.cap)}</td><td class="n">${x.s.n} cuotas de ${f(x.cuota)}</td></tr>`).join("")}<tr><th>Cuota mensual total</th><th></th><th class="n">${f(r.cuota)}</th></tr><tr><td>Entrega en efectivo</td><td></td><td class="n">${f(r.entrega)}</td></tr></table></div>`).join("")}
+ ${sel.map((r,k)=>`<div class="op"><b>Opción ${k+1}</b><table>${r.parts.map(x=>`<tr><td>${esc(nomB(x.s.src))}${x.s.uva?" UVA":""}</td><td class="n">${f(x.cap)}</td><td class="n">${x.s.n} cuotas de ${f(x.cuota)}</td></tr>`).join("")}<tr><th>Cuota mensual total</th><th></th><th class="n">${f(r.cuota)}</th></tr><tr><td>Entrega en efectivo</td><td></td><td class="n">${f(r.entrega)}</td></tr></table>${r.parts.some(esDif)?`<p class="ley">${LEYDIF}</p>`:""}</div>`).join("")}
  <p class="pie">Valores aproximados, sujetos a aprobación crediticia de cada entidad y a cambios de precios y tasas. Las opciones UVA se ajustan por inflación.</p>`;
  try{window.print()}catch(e){$("qMsg").textContent="Este visor no permite imprimir. Abrí el calculador desde el link de github.io para generar el PDF."}}
 $("rows").addEventListener("change",e=>{if(!e.target.classList.contains("pick"))return;const r=res[+e.target.dataset.i];

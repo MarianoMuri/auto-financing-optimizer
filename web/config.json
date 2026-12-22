@@ -222,9 +222,7 @@
    "aranceles": 1550000,
    "formularios": 330000,
    "flete": 1700000,
-   "grupos": [
-    "s10wt"
-   ],
+   "grupos": [],
    "etiqueta": "cs"
   },
   {
