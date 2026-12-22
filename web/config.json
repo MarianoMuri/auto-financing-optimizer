@@ -217,6 +217,15 @@
    "etiqueta": ""
   },
   {
+   "nombre": "S10 CS 2.8 TD 4X2 WT",
+   "precio": 44400000,
+   "aranceles": 1550000,
+   "formularios": 330000,
+   "flete": 1700000,
+   "grupos": [],
+   "etiqueta": "cs"
+  },
+  {
    "nombre": "S10 CS 2.8 TD 4X4 WT MT",
    "precio": 43800000,
    "aranceles": 1550000,
