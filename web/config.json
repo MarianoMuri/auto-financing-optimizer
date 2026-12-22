@@ -380,6 +380,72 @@
  ],
  "planesGPAT": [
   {
+   "grupo": "todos",
+   "nombre": "Promoción 0KM 12m 47%",
+   "plazo": 12,
+   "tna": 47,
+   "tope": 90,
+   "coeficiente": 113.819,
+   "quebranto": 0,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "todos",
+   "nombre": "Promoción 0KM 18m 47%",
+   "plazo": 18,
+   "tna": 47,
+   "tope": 90,
+   "coeficiente": 86.229,
+   "quebranto": 0,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "todos",
+   "nombre": "Promoción 0KM 24m 47%",
+   "plazo": 24,
+   "tna": 47,
+   "tope": 90,
+   "coeficiente": 72.783,
+   "quebranto": 0,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "todos",
+   "nombre": "Promoción 0KM 36m 47%",
+   "plazo": 36,
+   "tna": 47,
+   "tope": 90,
+   "coeficiente": 60.0,
+   "quebranto": 0,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "todos",
+   "nombre": "Promoción 0KM 48m 47%",
+   "plazo": 48,
+   "tna": 47,
+   "tope": 90,
+   "coeficiente": 54.218,
+   "quebranto": 0,
+   "solo": null,
+   "excluye": null
+  },
+  {
+   "grupo": "todos",
+   "nombre": "Promoción 0KM 60m 47%",
+   "plazo": 60,
+   "tna": 47,
+   "tope": 90,
+   "coeficiente": 51.173,
+   "quebranto": 0,
+   "solo": null,
+   "excluye": null
+  },
+  {
    "grupo": "onixall",
    "nombre": "Promo 12m 0%",
    "plazo": 12,

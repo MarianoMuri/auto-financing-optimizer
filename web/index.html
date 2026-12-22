@@ -266,6 +266,7 @@ let U=[
 ["Silverado High Country",110000000,2100000,370000,2500000,["silv"],""]];
 // [grupo, nombre, plazo, TNA %, tope, coeficiente por mil, quebranto %, solo etiqueta, excluye etiqueta]
 let P=[
+["todos","Promoción 0KM 12m 47%",12,47,90,113.819,0],["todos","Promoción 0KM 18m 47%",18,47,90,86.229,0],["todos","Promoción 0KM 24m 47%",24,47,90,72.783,0],["todos","Promoción 0KM 36m 47%",36,47,90,60.0,0],["todos","Promoción 0KM 48m 47%",48,47,90,54.218,0],["todos","Promoción 0KM 60m 47%",60,47,90,51.173,0],
 ["onixall","Promo 12m 0%",12,0,25e6,83.333,16],["onixall","Promo 18m 9,9%",18,9.9,18e6,61.657,16],["onixall","Promo 18m 15,9%",18,15.9,26.5e6,65.451,16],["onixall","Promo 24m 20,9%",24,20.9,20e6,54.804,16],["onixall","Promo 30m 24,9%",30,24.9,22e6,49.234,16],["onixall","Promo 36m 24,9%",36,24.9,24e6,43.825,16],["onixall","Promo 48m 26,9%",48,26.9,25.5e6,38.66,17],
 ["onix","Exclusivo Onix 18m 0%",18,0,22e6,55.556,16],["onix","Exclusivo Onix 24m 0%",24,0,20e6,41.667,16],["onix","Exclusivo Onix 36m 0%",36,0,15e6,27.778,17],["onix","Diferido Onix 12m 0%",12,0,25e6,83.333,16],
 ["sonic","Promo 12m 0%",12,0,28e6,83.333,16],["sonic","Promo 18m 0%",18,0,25e6,55.556,16],["sonic","Promo 24m 0%",24,0,22e6,41.667,16],["sonic","Promo 36m 0%",36,0,15e6,27.778,17],
@@ -298,11 +299,11 @@ let sort="cuota",shown=20,res=[],off=new Set();
 
 const fillUnits=()=>{$("unit").innerHTML=U.map((u,i)=>`<option value="${i}">${esc(u[0])}</option>`).join("")};
 
-const plansFor=u=>P.map((p,i)=>({p,i})).filter(({p})=>u[5].includes(p[0])&&(!p[7]||p[7]===u[6])&&!(p[8]&&p[8]===u[6]));
+const plansFor=u=>P.map((p,i)=>({p,i})).filter(({p})=>(p[0]==="todos"||u[5].includes(p[0]))&&(!p[7]||p[7]===u[6])&&!(p[8]&&p[8]===u[6]));
 
 function drawPlans(){
  const u=U[$("unit").value];
- $("gplans").innerHTML=plansFor(u).map(({p,i})=>`<label><input type="checkbox" data-p="${i}" ${off.has(i)?"":"checked"}><span>${esc(p[1])} · hasta ${f(p[4])} · quebranto ${p[6]}% + IVA</span></label>`).join("")||'<p class="hint">Sin planes GPAT para esta versión.</p>';
+ $("gplans").innerHTML=plansFor(u).map(({p,i})=>`<label><input type="checkbox" data-p="${i}" ${off.has(i)?"":"checked"}><span>${esc(p[1])} · hasta ${p[4]<=100?p[4]+"% del precio":f(p[4])} · ${p[6]?"quebranto "+p[6]+"% + IVA":"sin quebranto"}</span></label>`).join("")||'<p class="hint">Sin planes GPAT para esta versión.</p>';
 }
 
 function opts(txt,max){
@@ -325,7 +326,7 @@ function calc(){
  $("ucost").innerHTML=(efe?`<li><span>Efectivo</span><b>− ${f(efe)}</b></li>`:"")+(usa?`<li><span>Usado</span><b>− ${f(usa)}</b></li>`:"")+`<li class="tot"><span>Queda a financiar</span><b>${f(Math.max(0,base-cash))}</b></li>`+(u[6]&&u[6].includes("tomados")?`<li><span class="hint">${esc(u[6])}</span></li>`:"");
 
  const G=[null],B=[null],Pv=[null];
- if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*(1+G0.iva)-G0.sel*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4],k,fix:G0.conf,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
+ if($("gOn").checked)plansFor(u).forEach(({p,i})=>{if(!off.has(i)){const k=1-p[6]/100*(1+G0.iva)-G0.sel*p[2]*p[5]/1000;G.push({src:"GPAT",name:p[1],n:p[2],tna:p[3],max:p[4]<=100?Math.floor(price*p[4]/100):p[4],k,fix:G0.conf,cpp:p[5]/1000,tot:p[2]*p[5]/1000,q:p[6]})}});
  {const mx=num($("bMax").value)||Infinity,cm=num($("bCuo").value),L=[];opts($("bOpts").value).filter(o=>o.tipo==="UVA"?$("bUva").checked:$("bFija").checked).forEach(o=>{const i=o.tna/1200,c=fr(i,o.n)+0.21*i,mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2,c]);if($("bOn").checked)B.push({src:"Nación",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,min:1e6,k:1,cpp:c,tot:o.n*fr(i,o.n)*1.21-0.21})});cap("bCap",L)}
  {const mx=num($("pMax").value)||Infinity,cm=num($("pCuo").value),L=[];opts($("pOpts").value).filter(o=>o.tipo==="UVA"?$("pUva").checked:$("pFija").checked).forEach(o=>{const c=fr(o.tna/1200,o.n),mx2=o.max||mx,cm2=o.cm||cm,m=cm2?Math.min(mx2,cm2/c):mx2;L.push([o,m,m*c,cm2&&cm2/c<mx2,c]);if($("pOn").checked)Pv.push({src:"Provincia",name:`${o.tipo} ${o.n}m ${o.tna}%`,uva:o.tipo==="UVA",n:o.n,max:m,k:1,cpp:c,tot:o.n*c})});cap("pCap",L)}
 
